@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: inicio | arranque | servidor | puerto | worker | apagado
+// Verifica el esquema, inicia la API y opcionalmente el worker; cierra recursos al detenerse.
+
 import app from "./app";
 import { PORT } from "./config/env";
 import { verificarEsquema } from "./config/schema";

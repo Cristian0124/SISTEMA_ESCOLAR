@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: configuracion | variables de entorno | JWT | secretos | puerto | origen
+// Carga variables de entorno y comprueba secretos JWT en producción.
+
 import dotenv from "dotenv";
 
 dotenv.config();

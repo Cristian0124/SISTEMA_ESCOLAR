@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: matricula masiva | matriculas | solicitudes | periodos | monitoreo | telemetria | telemetría
+// Pruebas de integración del módulo. Recepción de solicitudes de matrícula, configuración del periodo y consulta de monitoreo.
+
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";

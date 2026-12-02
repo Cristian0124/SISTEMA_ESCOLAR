@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: calificaciones | notas | cortes | aprobadas | prerrequisitos | avance | pensum
+// Registro de notas y consulta del avance académico del estudiante.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 import { pool } from "../config/database";
 
 export interface AvanceMateria {
@@ -28,6 +32,7 @@ export interface CalificacionMateriaMatriculada {
   nota: number | null;
 }
 
+// BUSCAR: pensum | avance | notas | prerrequisitos: consulta materias y notas del plan del estudiante.
 export async function listarAvanceEstudiante(usuarioId: number): Promise<AvanceMateria[]> {
   // Parte de plan_del_estudiante($1) y obtiene el nombre de cada materia.
   // Los LEFT JOIN conservan materias sin nota o sin requisitos. ARRAY_AGG reúne los
@@ -63,6 +68,7 @@ export async function listarAvanceEstudiante(usuarioId: number): Promise<AvanceM
   }));
 }
 
+// BUSCAR: notas | aprobadas | prerrequisitos: consulta materias con nota de al menos 3.0.
 export async function listarCodigosAprobados(usuarioId: number): Promise<string[]> {
   const resultado = await pool.query<{ codigo_materia: string }>(
     // Devuelve los códigos de las materias aprobadas por el estudiante $1 con nota de 3.0 o más.
@@ -72,6 +78,7 @@ export async function listarCodigosAprobados(usuarioId: number): Promise<string[
   return resultado.rows.map((fila) => fila.codigo_materia);
 }
 
+// BUSCAR: materias | pensum: comprueba existencia y, si se indica estudiante, pertenencia a su plan.
 export async function materiaExiste(codigo: string, usuarioId?: number): Promise<boolean> {
   const resultado = await pool.query(
     // Comprueba si existe el código $1. Si recibe $2, también exige que figure en el pensum del estudiante.
@@ -81,6 +88,7 @@ export async function materiaExiste(codigo: string, usuarioId?: number): Promise
   return resultado.rowCount !== 0;
 }
 
+// BUSCAR: calificaciones | notas | cortes: inserta o actualiza la nota por estudiante y materia.
 export async function guardarCalificacion(
   usuarioId: number,
   codigoMateria: string,
@@ -107,6 +115,7 @@ export async function guardarCalificacion(
   );
 }
 
+// BUSCAR: calificaciones | notas | matriculas: consulta notas de las materias matriculadas en el periodo.
 export async function listarCalificacionesMateriasMatriculadas(
   usuarioId: number
 ): Promise<CalificacionMateriaMatriculada[]> {

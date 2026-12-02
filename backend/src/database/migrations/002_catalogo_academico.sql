@@ -1,3 +1,6 @@
+-- PALABRAS CLAVE: catalogo | carreras | facultades | materias | pensum | prerrequisitos
+-- Carga cinco semestres de BIO, IND y SIS; los prerrequisitos cargados corresponden a SIS.
+
 -- Catalogo de los primeros cinco semestres de cada carrera.
 INSERT INTO facultades VALUES ('ING', 'Facultad de Ingeniería');
 INSERT INTO carreras (codigo, facultad_codigo, nombre, nivel, modalidad, fuente, consultado_en) VALUES ('BIO', 'ING', 'Bioingeniería', 'Profesional', 'Presencial', 'https://www.usc.edu.co/bioingenieria/', '2026-10-28');

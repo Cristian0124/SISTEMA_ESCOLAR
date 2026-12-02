@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: desarrollo | dev | compilacion | reinicio | servidor
+// Observa TypeScript y reinicia el servidor compilado cuando no hay errores.
+
 const { spawn } = require("node:child_process");
 const path = require("node:path");
 

@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: usuarios | autenticacion | autenticación | inicio de sesion | inicio de sesión | login | registro | contraseñas | roles
+// Registro de cuentas, credenciales y autenticación de usuarios.
+// Servicio: aplica reglas y coordina las operaciones del módulo.
+
 import { createHash, randomUUID } from "node:crypto";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -17,6 +21,7 @@ import { pool } from "../config/database";
 import { HttpError } from "../types/http-error";
 import { crearSesion, rotarSesion, revocarSesion } from "../repositorios/sesiones.repository";
 
+// BUSCAR: usuarios | registro | carreras: comprueba que la carrera exista.
 export async function validarCarrera(codigo: string | null | undefined) {
  if (!codigo || !(await pool.query("SELECT 1 FROM carreras WHERE codigo = $1", [codigo])).rowCount) {
   throw new HttpError(400, "CARRERA_INVALIDA", "Selecciona una carrera de Ingenieria");
@@ -68,6 +73,7 @@ function construirSesion(usuario: UsuarioAuth, refreshToken: string): Sesion {
 	return { accessToken, refreshToken, usuario: usuarioPublico };
 }
 
+// BUSCAR: inicio de sesion | inicio de sesión | usuarios | contraseñas: comprueba credenciales y emite una sesión.
 export async function iniciarSesion(correo: string, password: string): Promise<Sesion | null> {
  const usuario = await buscarUsuarioPorCorreo(correo);
  if (!usuario || !usuario.activo || !(await bcrypt.compare(password, usuario.password_hash))) return null;
@@ -75,6 +81,7 @@ export async function iniciarSesion(correo: string, password: string): Promise<S
  return emitirSesion(usuario.id);
 }
 
+// BUSCAR: usuarios | registro | estudiantes: procesa el registro de una cuenta de estudiante.
 export async function registrarEstudiante(datos: NuevoEstudiante): Promise<UsuarioAuth | null> {
  await validarCarrera(datos.carreraCodigo);
  const { password, ...datosUsuario } = datos;
@@ -82,6 +89,7 @@ export async function registrarEstudiante(datos: NuevoEstudiante): Promise<Usuar
  return crearEstudiante(datosUsuario, passwordHash);
 }
 
+// BUSCAR: usuarios | registro | roles: valida la carrera cuando corresponde y cifra la contraseña antes del alta.
 export async function registrarUsuarioAdmin(
 	datos: NuevoEstudiante,
 	rol: "estudiante" | "profesor"
@@ -92,10 +100,12 @@ export async function registrarUsuarioAdmin(
 	return crearUsuarioAdministrado(datosUsuario, passwordHash, rol);
 }
 
+// BUSCAR: usuarios | profesores | docentes: consulta cuentas activas con rol profesor.
 export function listarProfesoresActivos() {
 	return listarProfesoresActivosRepositorio();
 }
 
+// BUSCAR: usuarios | sesiones | refresh: verifica el JWT y rota el token persistido.
 export async function renovarSesion(refreshToken: unknown): Promise<Sesion | null> {
  if (typeof refreshToken !== "string") return null;
  let contenido: jwt.JwtPayload | string;
@@ -112,6 +122,7 @@ export async function renovarSesion(refreshToken: unknown): Promise<Sesion | nul
  return usuario ? construirSesion(usuario, nuevo.token) : null;
 }
 
+// BUSCAR: usuarios | sesiones | logout: revoca el hash del token de renovación.
 export async function cerrarSesion(refreshToken: unknown): Promise<void> {
  if (typeof refreshToken === "string") await revocarSesion(hashToken(refreshToken));
 }

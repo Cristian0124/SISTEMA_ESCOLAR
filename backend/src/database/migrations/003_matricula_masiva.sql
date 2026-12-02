@@ -1,3 +1,6 @@
+-- PALABRAS CLAVE: matricula masiva | cola | solicitudes | reservas | periodos | workers | limites
+-- Crea tablas e índices para procesamiento persistente de matrículas y control de peticiones.
+
 CREATE TABLE periodos_matricula (
  codigo VARCHAR(6) PRIMARY KEY CHECK (codigo ~ '^[0-9]{4}-[12]$'),
  apertura TIMESTAMPTZ NOT NULL,

@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: horarios | sesiones de clase | cursos | dias | cruces | superposicion
+// Pruebas de integración del módulo. Validación y normalización de bloques de clase por día y hora.
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { crearBaseAislada } from './database.fixture';

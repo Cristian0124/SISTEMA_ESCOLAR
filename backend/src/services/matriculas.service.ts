@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: matriculas | matrículas | inscripciones | estudiantes | cursos | cupos
+// Gestión de matrículas y consultas de estudiantes y docentes.
+// Servicio: aplica reglas y coordina las operaciones del módulo.
+
 import type { ContextoSolicitud } from "../repositorios/solicitudes.repository";
 import { HttpError } from "../types/http-error";
 import { buscarUsuarioPorId } from "../repositorios/auth.repository";
@@ -18,6 +22,7 @@ async function obtenerCursoAsignado(profesorId: number, cursoId: number) {
   return curso;
 }
 
+// BUSCAR: cursos | profesores | docentes: consulta grupos asignados al profesor.
 export async function listarCursosAsignadosProfesor(profesorId: number) {
   const profesor = await buscarUsuarioPorId(profesorId);
   if (!profesor || !profesor.activo || profesor.rol !== "profesor") {
@@ -27,11 +32,13 @@ export async function listarCursosAsignadosProfesor(profesorId: number) {
   return (await listarCursos()).filter((curso) => curso.docenteId === profesor.id);
 }
 
+// BUSCAR: usuarios | estudiantes | cursos | profesores: comprueba asignación del grupo y consulta matriculados.
 export async function listarEstudiantesDeCursoProfesor(profesorId: number, cursoId: number) {
   const curso = await obtenerCursoAsignado(profesorId, cursoId);
   return repositorio.listarEstudiantesPorCurso(curso.id, curso.codigoPensum);
 }
 
+// BUSCAR: matriculas | inscripciones | cupos | creditos | prerrequisitos | horarios: procesa la creación de una matrícula.
 export async function crearMatricula(
   usuarioId: number,
   cursoId: number,
@@ -52,12 +59,14 @@ export async function crearMatricula(
   return repositorio.crearMatricula(usuarioId, curso, contexto);
 }
 
+// BUSCAR: matriculas | estudiantes: consulta las inscripciones del estudiante autenticado.
 export async function listarMisMatriculas(usuarioId: number) {
   await validarEstudiante(usuarioId);
 
   return repositorio.listarPorEstudiante(usuarioId);
 }
 
+// BUSCAR: matriculas | administradores: consulta las inscripciones del periodo para administración.
 export async function listarTodasMatriculasAdministrador(administradorId: number) {
   const administrador = await buscarUsuarioPorId(administradorId);
   if (!administrador || !administrador.activo || administrador.rol !== "admin") {
@@ -66,6 +75,7 @@ export async function listarTodasMatriculasAdministrador(administradorId: number
   return repositorio.listarTodasDelPeriodo();
 }
 
+// BUSCAR: matriculas | retiro | cancelar: retira una matrícula propia del periodo actual.
 export async function eliminarMatricula(
   usuarioId: number,
   matriculaId: number

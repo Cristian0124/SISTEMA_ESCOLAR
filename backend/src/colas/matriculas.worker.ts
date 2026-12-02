@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: matriculas | worker | cola | consumidores | reintentos | reservas
+// Consume solicitudes, reserva cupos, confirma matrículas y ejecuta mantenimiento periódico.
+
 import { randomUUID } from "node:crypto";
 import { setTimeout as esperar } from "node:timers/promises";
 import { pool } from "../config/database";
@@ -6,6 +9,7 @@ import { reservarCupo } from "../reservas/reservas.service";
 import { recuperarSolicitudes } from "../reservas/reconciliacion";
 import { crearMatricula } from "../services/matriculas.service";
 
+// BUSCAR: matriculas | worker | reservas: ejecuta una solicitud de la cola.
 export async function procesarSiguiente(): Promise<boolean> {
   const solicitud = await tomarSolicitud();
   if (!solicitud) return false;
@@ -25,6 +29,7 @@ export async function procesarSiguiente(): Promise<boolean> {
   }
   return true;
 }
+// BUSCAR: matriculas | worker | concurrencia: inicia consumidores y mantenimiento; devuelve la función de parada.
 export function iniciarWorker(concurrencia = 4) {
   const id = randomUUID();
   let detenido = false;

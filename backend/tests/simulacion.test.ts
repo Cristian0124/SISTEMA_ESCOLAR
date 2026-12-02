@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: simulacion | simulación | pruebas de carga | demostracion | telemetria | telemetría
+// Pruebas de integración del módulo. Demostración de matrícula masiva y consulta de su progreso y resultado.
+
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { setTimeout as esperar } from "node:timers/promises";

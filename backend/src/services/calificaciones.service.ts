@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: calificaciones | notas | cortes | aprobadas | prerrequisitos | avance | pensum
+// Registro de notas y consulta del avance académico del estudiante.
+// Servicio: aplica reglas y coordina las operaciones del módulo.
+
 import { HttpError } from '../types/http-error';
 import { buscarUsuarioPorId } from '../repositorios/auth.repository';
 import { listarCursos } from '../repositorios/cursos.repository';
@@ -5,6 +9,7 @@ import { guardarCalificacion, listarAvanceEstudiante, listarCalificacionesMateri
 import * as repositorio from '../repositorios/matriculas.repository';
 import { validarEstudiante } from './estudiantes.service';
 
+// BUSCAR: pensum | avance | prerrequisitos | aprobadas: consulta el avance académico del estudiante.
 export async function obtenerAvancePensum(usuarioId: number) {
   await validarEstudiante(usuarioId);
   const [materias, codigosAprobados] = await Promise.all([
@@ -27,11 +32,13 @@ export async function obtenerAvancePensum(usuarioId: number) {
   });
 }
 
+// BUSCAR: calificaciones | notas | estudiantes: consulta las notas asociadas a las matrículas actuales.
 export async function listarMisCalificaciones(usuarioId: number) {
   await validarEstudiante(usuarioId);
   return listarCalificacionesMateriasMatriculadas(usuarioId);
 }
 
+// BUSCAR: calificaciones | notas | cortes | docentes: procesa el registro de una nota.
 export async function registrarCalificacion(
   registradaPor: number,
   usuarioId: number,

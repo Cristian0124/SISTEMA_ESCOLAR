@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: cursos | oferta | grupos | materias | profesores | docentes | horarios | cupos
+// Oferta de cursos, creación de grupos y asignación de docentes.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 import { pool } from "../config/database";
 import type { SesionCurso } from '../services/horarios.service';
 
@@ -72,18 +76,21 @@ const consultaCursos = `
   LEFT JOIN usuarios AS docente ON docente.id = curso.docente_id
 `;
 
+// BUSCAR: cursos | oferta | grupos: consulta el catálogo correspondiente al usuario.
 export async function listarCursos(usuarioId?: number): Promise<Curso[]> {
   // Reutiliza la consulta base con el estudiante opcional y ordena los grupos por ID.
   const resultado = await pool.query<Curso>(`${consultaCursos} ORDER BY curso.id`, [usuarioId ?? null]);
   return resultado.rows;
 }
 
+// BUSCAR: cursos | grupos | identificador: recupera un grupo por su ID.
 export async function buscarCursoPorId(id: number): Promise<Curso | null> {
   // Envía NULL en $1 para consultar sin filtrar por carrera y selecciona el grupo $2.
   const resultado = await pool.query<Curso>(`${consultaCursos} WHERE curso.id = $2`, [null, id]);
   return resultado.rows[0] ?? null;
 }
 
+// BUSCAR: cursos | usuarios | profesores | docentes: asigna un profesor a un grupo.
 export async function asignarDocente(cursoId: number, profesorId: number): Promise<boolean> {
   const resultado = await pool.query(
     // Asigna el profesor $2 al curso $1. RETURNING permite comprobar si existía el grupo.
@@ -93,6 +100,7 @@ export async function asignarDocente(cursoId: number, profesorId: number): Promi
   return resultado.rowCount !== 0;
 }
 
+// BUSCAR: cursos | oferta | grupos | horarios | cupos: procesa el alta de un grupo.
 export async function crearCurso(
   codigoPensum: string,
   profesorId: number,

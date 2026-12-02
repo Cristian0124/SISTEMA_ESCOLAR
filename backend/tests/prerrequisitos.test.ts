@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: pruebas | prerrequisitos | pensum | Sistemas
+// Comprueba la carga de prerrequisitos de Sistemas en el catálogo.
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pool } from '../src/config/database';

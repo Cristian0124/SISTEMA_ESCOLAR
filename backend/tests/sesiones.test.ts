@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: usuarios | sesiones | inicio de sesion | inicio de sesión | refresh | cierre de sesion | logout | tokens
+// Pruebas de integración del módulo. Persistencia, rotación y revocación de sesiones de usuarios.
+
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';

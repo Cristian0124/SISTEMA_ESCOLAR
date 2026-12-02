@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: pruebas | cursos | grupos | calificaciones | matriculas | concurrencia
+// Comprueba calificaciones por docente y matrícula única por asignatura entre grupos.
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pool } from '../src/config/database';

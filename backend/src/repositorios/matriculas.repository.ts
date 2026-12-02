@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: matriculas | matrículas | inscripciones | estudiantes | cursos | cupos
+// Gestión de matrículas y consultas de estudiantes y docentes.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 import { pool } from "../config/database";
 import type { Curso } from "./cursos.repository";
 import { validarArrendamiento, confirmarSolicitud, type ContextoSolicitud } from "./solicitudes.repository";
@@ -31,6 +35,7 @@ export interface EstudianteMatriculado {
   corte3: number | null;
 }
 
+// BUSCAR: matriculas | inscripciones | cupos | creditos | prerrequisitos | horarios: procesa la creación de una matrícula.
 export async function crearMatricula(
   usuarioId: number,
   curso: Curso,
@@ -273,6 +278,7 @@ export async function crearMatricula(
   }
 }
 
+// BUSCAR: usuarios | estudiantes | cursos | notas: consulta estudiantes activos matriculados en el grupo.
 export async function listarEstudiantesPorCurso(
   cursoId: number,
   codigoMateria: string
@@ -306,6 +312,7 @@ export async function listarEstudiantesPorCurso(
   }));
 }
 
+// BUSCAR: matriculas | cursos | estudiantes: comprueba inscripción activa en el periodo.
 export async function estaMatriculadoEnCurso(usuarioId: number, cursoId: number): Promise<boolean> {
   // Comprueba si $1 tiene una matrícula activa en el curso $2 durante el periodo actual.
   const resultado = await pool.query(
@@ -318,6 +325,7 @@ export async function estaMatriculadoEnCurso(usuarioId: number, cursoId: number)
   return resultado.rowCount !== 0;
 }
 
+// BUSCAR: matriculas | estudiantes | horarios: consulta inscripciones con datos actuales del grupo.
 export async function listarPorEstudiante(
   usuarioId: number
 ): Promise<Matricula[]> {
@@ -342,6 +350,7 @@ export async function listarPorEstudiante(
   return resultado.rows;
 }
 
+// BUSCAR: matriculas | administradores | periodo: consulta inscripciones activas del semestre.
 export async function listarTodasDelPeriodo(): Promise<MatriculaAdministrativa[]> {
   // Lista las matrículas activas del periodo con los datos del estudiante y el curso.
   // jsonb_build_object arma el objeto de curso. LEFT JOIN mantiene la matrícula si falta el docente
@@ -380,6 +389,7 @@ export async function listarTodasDelPeriodo(): Promise<MatriculaAdministrativa[]
   return resultado.rows;
 }
 
+// BUSCAR: matriculas | retiro | cancelar: retira una matrícula propia del periodo actual.
 export async function eliminarMatricula(
   usuarioId: number,
   matriculaId: number

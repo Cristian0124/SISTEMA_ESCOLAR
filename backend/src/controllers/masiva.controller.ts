@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: matricula masiva | matriculas | solicitudes | periodos | monitoreo | telemetria | telemetría
+// Recepción de solicitudes de matrícula, configuración del periodo y consulta de monitoreo.
+// Controlador HTTP: recibe la petición y construye la respuesta; delega las operaciones.
+
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -9,6 +13,7 @@ import { consultarMetricas } from "../monitoreo/metricas";
 import { HttpError } from "../types/http-error";
 
 const entrada = z.object({ cursoId:z.number().int().positive().max(2147483647) }).strict();
+// BUSCAR: matriculas | solicitudes | idempotencia: valida el envío y encola la solicitud.
 export const solicitarMatricula: RequestHandler = async (req,res,next) => {
   try {
     const datos = entrada.safeParse(req.body);
@@ -25,9 +30,11 @@ export const solicitarMatricula: RequestHandler = async (req,res,next) => {
     });
   } catch (error) { next(error); }
 };
+// BUSCAR: solicitudes | matriculas: responde con las solicitudes del usuario autenticado.
 export const misSolicitudes: RequestHandler = async (_req,res,next) => {
   try { res.json(await listarSolicitudes(res.locals.usuario.id as number)); } catch (error) { next(error); }
 };
+// BUSCAR: solicitudes | matriculas | permisos: valida el ID y consulta una solicitud propia.
 export const miSolicitud: RequestHandler = async (req,res,next) => {
   try {
     const id = z.string().uuid().safeParse(req.params.id);
@@ -37,12 +44,15 @@ export const miSolicitud: RequestHandler = async (req,res,next) => {
     res.json(solicitud);
   } catch (error) { next(error); }
 };
+// BUSCAR: periodos | apertura | cierre: consulta la ventana actual de matrícula.
 export const verPeriodo: RequestHandler = async (_req,res,next) => {
   try { res.json(await consultarPeriodo()); } catch (error) { next(error); }
 };
+// BUSCAR: periodos | apertura | cierre: procesa cambios en la ventana de matrícula.
 export const editarPeriodo: RequestHandler = async (req,res,next) => {
   try { res.json(await configurarPeriodo(req.body)); } catch (error) { next(error); }
 };
+// BUSCAR: telemetria | telemetría | monitoreo: responde con métricas y desactiva la caché HTTP.
 export const verMetricas: RequestHandler = async (_req,res,next) => {
   try { res.setHeader("Cache-Control","no-store"); res.json(await consultarMetricas()); } catch (error) { next(error); }
 };

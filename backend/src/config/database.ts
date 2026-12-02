@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: base de datos | PostgreSQL | conexion | pool | SSL
+// Crea el pool compartido de conexiones a PostgreSQL.
+
 import { Pool } from "pg";
 import "./env";
 

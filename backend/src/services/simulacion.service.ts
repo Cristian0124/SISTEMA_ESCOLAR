@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: simulacion | simulación | pruebas de carga | demostracion | telemetria | telemetría
+// Demostración de matrícula masiva y consulta de su progreso y resultado.
+// Servicio: aplica reglas y coordina las operaciones del módulo.
+
 import { fork, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -44,8 +48,10 @@ let estado: EstadoSimulacion = {
 };
 let proceso: ChildProcess | null = null;
 let iniciando = false;
+// BUSCAR: simulacion | telemetria | progreso: devuelve el estado de la demostración en este proceso.
 export function consultarSimulacion() { return estado; }
 
+// BUSCAR: simulacion | pruebas de carga | aislamiento: inicia un proceso de prueba con bloqueo compartido en PostgreSQL.
 export async function iniciarSimulacion(datos:unknown) {
   const validacion=entrada.safeParse(datos);
   if (!validacion.success) throw new HttpError(400,"SIMULACION_INVALIDA","Usa entre 20 y 2000 estudiantes y hasta 200 cupos.");

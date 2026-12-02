@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: base de datos | migraciones | orden | esquema
+// Enumera los archivos SQL y su orden de aplicación.
+
 export const migraciones = [
   { archivo: '001_esquema.sql' },
   { archivo: '002_catalogo_academico.sql' },

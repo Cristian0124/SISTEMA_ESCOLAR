@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: servidor | express | API | peticiones | CORS | seguridad | errores
+// Configura Express, middlewares, límites, rutas y manejo de errores.
+
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";

@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: API | rutas | salud | health | modulos
+// Monta las rutas de cada módulo y define endpoints de salud de la API.
+
 import { Router } from "express";
 import authRoutes from "./auth.routes";
 import cursosRoutes from "./cursos.routes";

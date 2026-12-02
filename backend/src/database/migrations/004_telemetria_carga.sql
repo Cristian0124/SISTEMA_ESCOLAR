@@ -1,3 +1,6 @@
+-- PALABRAS CLAVE: telemetria | telemetría | monitoreo | pruebas de carga | resultados
+-- Crea el registro persistente de pruebas de carga y su índice por fecha.
+
 CREATE TABLE telemetria_pruebas_carga (
   id UUID PRIMARY KEY,
   estado TEXT NOT NULL CHECK (estado IN ('preparando','ejecutando','verificando','completada','fallida')),

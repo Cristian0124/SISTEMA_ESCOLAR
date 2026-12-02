@@ -1,6 +1,11 @@
+// PALABRAS CLAVE: usuarios | sesiones | inicio de sesion | inicio de sesión | refresh | cierre de sesion | logout | tokens
+// Persistencia, rotación y revocación de sesiones de usuarios.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 import { pool } from "../config/database";
 import type { UsuarioAuth } from "./auth.repository";
 
+// BUSCAR: usuarios | sesiones | inicio de sesion: persiste el hash y vencimiento para una cuenta activa.
 export async function crearSesion(usuarioId: number, hash: string, vencimiento: Date): Promise<boolean> {
   // INSERT ... SELECT crea la sesión solo si el usuario $1 está activo.
   // $2 es el hash del token de renovación y $3 el vencimiento. RETURNING confirma el alta.
@@ -12,6 +17,7 @@ export async function crearSesion(usuarioId: number, hash: string, vencimiento: 
   return resultado.rowCount === 1;
 }
 
+// BUSCAR: usuarios | sesiones | refresh | concurrencia: sustituye un hash vigente una sola vez dentro de una transacción.
 export async function rotarSesion(
   usuarioId: number, hashAnterior: string, hashNuevo: string, vencimiento: Date
 ): Promise<UsuarioAuth | null> {
@@ -50,6 +56,7 @@ export async function rotarSesion(
   }
 }
 
+// BUSCAR: usuarios | sesiones | logout: marca la sesión como revocada.
 export async function revocarSesion(hash: string): Promise<void> {
   // Marca la fecha de revocación de la sesión con hash $1 si todavía no fue revocada.
   await pool.query(

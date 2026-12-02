@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: base de datos | migraciones | db:migrate | db:check | instalacion
+// Aplica migraciones en transacciones o comprueba el esquema según el comando.
+
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pool } from '../config/database';

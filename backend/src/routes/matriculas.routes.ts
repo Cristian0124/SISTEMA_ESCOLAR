@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: matriculas | matrículas | inscripciones | estudiantes | cursos | cupos
+// Gestión de matrículas y consultas de estudiantes y docentes.
+// Rutas: asocia métodos y direcciones HTTP con controladores y permisos.
+
 import { Router } from "express";
 import {
   eliminarMatricula,

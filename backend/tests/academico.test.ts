@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: academico | académico | carreras | facultades | pensum | usuarios | estudiantes
+// Pruebas de integración del módulo. Catálogo académico y asignación inicial de carrera a estudiantes.
+
 import assert from 'node:assert/strict';
 import { crearBaseAislada } from './database.fixture';
 import { test } from 'node:test';

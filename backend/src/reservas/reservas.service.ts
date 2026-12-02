@@ -1,7 +1,11 @@
+// PALABRAS CLAVE: reservas | cupos | matriculas | concurrencia | vencimiento
+// Reserva temporalmente un cupo, comprobando ocupación y validez del trabajo asignado.
+
 import { pool } from "../config/database";
 import { HttpError } from "../types/http-error";
 import { validarArrendamiento, type SolicitudMatricula } from "../repositorios/solicitudes.repository";
 
+// BUSCAR: matriculas | reservas | cupos: protege un cupo temporalmente dentro de una transacción.
 export async function reservarCupo(solicitud: SolicitudMatricula) {
   const cliente = await pool.connect();
   try {

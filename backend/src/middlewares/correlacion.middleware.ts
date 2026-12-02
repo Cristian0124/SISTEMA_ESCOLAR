@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: correlacion | trazabilidad | peticiones | diagnostico
+// Asigna o conserva un identificador válido para rastrear cada petición HTTP.
+
 import { randomUUID } from "node:crypto";
 import type { RequestHandler } from "express";
 

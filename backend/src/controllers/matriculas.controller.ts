@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: matriculas | matrículas | inscripciones | estudiantes | cursos | cupos
+// Gestión de matrículas y consultas de estudiantes y docentes.
+// Controlador HTTP: recibe la petición y construye la respuesta; delega las operaciones.
+
 import type { RequestHandler, Response } from "express";
 import type { UsuarioAutenticado } from "../middlewares/auth.middleware";
 import { HttpError } from "../types/http-error";
@@ -39,6 +43,7 @@ function esIdValido(valor: unknown): valor is number {
   );
 }
 
+// BUSCAR: matriculas | estudiantes: consulta las inscripciones del estudiante autenticado.
 export const listarMisMatriculas: RequestHandler = async (
   _req,
   res,
@@ -55,6 +60,7 @@ export const listarMisMatriculas: RequestHandler = async (
   }
 };
 
+// BUSCAR: matriculas | administradores: consulta las inscripciones del periodo para administración.
 export const listarTodasMatriculasAdministrador: RequestHandler = async (_req, res, next) => {
   try {
     const matriculas = await listarTodasMatriculasAdministradorServicio(obtenerUsuarioId(res));
@@ -64,6 +70,7 @@ export const listarTodasMatriculasAdministrador: RequestHandler = async (_req, r
   }
 };
 
+// BUSCAR: pensum | avance | prerrequisitos | aprobadas: consulta el avance académico del estudiante.
 export const obtenerAvancePensum: RequestHandler = async (_req, res, next) => {
   try {
     const usuarioId = obtenerUsuarioId(res);
@@ -74,6 +81,7 @@ export const obtenerAvancePensum: RequestHandler = async (_req, res, next) => {
   }
 };
 
+// BUSCAR: calificaciones | notas | estudiantes: consulta las notas asociadas a las matrículas actuales.
 export const listarMisCalificaciones: RequestHandler = async (_req, res, next) => {
   try {
     const calificaciones = await listarMisCalificacionesServicio(obtenerUsuarioId(res));
@@ -83,6 +91,7 @@ export const listarMisCalificaciones: RequestHandler = async (_req, res, next) =
   }
 };
 
+// BUSCAR: calificaciones | notas | cortes | docentes: procesa el registro de una nota.
 export const registrarCalificacion: RequestHandler = async (req, res, next) => {
   try {
     const registradaPor = obtenerUsuarioId(res);
@@ -106,6 +115,7 @@ export const registrarCalificacion: RequestHandler = async (req, res, next) => {
   }
 };
 
+// BUSCAR: cursos | docentes | profesores: consulta los grupos del profesor autenticado.
 export const listarCursosDocente: RequestHandler = async (_req, res, next) => {
   try {
     res.status(200).json(await listarCursosAsignadosProfesorServicio(obtenerUsuarioId(res)));
@@ -114,6 +124,7 @@ export const listarCursosDocente: RequestHandler = async (_req, res, next) => {
   }
 };
 
+// BUSCAR: usuarios | estudiantes | cursos | docentes: consulta los estudiantes del grupo autorizado.
 export const listarEstudiantesDeCursoDocente: RequestHandler = async (req, res, next) => {
   try {
     const parametro = req.params.cursoId;
@@ -131,6 +142,7 @@ export const listarEstudiantesDeCursoDocente: RequestHandler = async (req, res, 
   }
 };
 
+// BUSCAR: matriculas | retiro | cancelar: retira una matrícula propia del periodo actual.
 export const eliminarMatricula: RequestHandler = async (
   req,
   res,

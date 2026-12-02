@@ -1,5 +1,9 @@
+// PALABRAS CLAVE: reservas | recuperacion | reconciliacion | solicitudes | vencimiento | limpieza
+// Recupera trabajos vencidos y limpia reservas, workers y contadores caducados.
+
 import { pool } from "../config/database";
 
+// BUSCAR: matriculas | recuperacion | reservas: recupera trabajos vencidos y limpia recursos caducados.
 export async function recuperarSolicitudes() {
   const cliente = await pool.connect();
   try {

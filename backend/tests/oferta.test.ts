@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: pruebas | cursos | oferta | horarios | sesiones de clase
+// Comprueba creación de grupos con varias sesiones y rechazo de horarios inválidos.
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { once } from 'node:events';

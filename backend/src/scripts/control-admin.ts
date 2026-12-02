@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: usuarios | administradores | admin | contraseñas | crear cuenta | eliminar cuenta
+// Menú de terminal para crear administradores, cambiar contraseñas y borrar cuentas con comprobaciones.
+
 // Herramienta interactiva para crear administradores y cambiar sus contraseñas.
 import bcrypt from "bcrypt";
 import { stdin, stdout } from "node:process";
@@ -67,6 +70,7 @@ async function pedirPassword(): Promise<string> {
   return password;
 }
 
+// BUSCAR: usuarios | administradores | registro: solicita datos en terminal y crea un administrador.
 async function crear(): Promise<void> {
   const nombre = (await preguntar("Nombre completo: ")).trim();
   const correo = correoSchema.parse(await preguntar("Correo: "));
@@ -92,6 +96,7 @@ async function crear(): Promise<void> {
   console.log(`Administrador creado: ${administrador.correo}`);
 }
 
+// BUSCAR: usuarios | administradores | contraseñas: actualiza el hash de la contraseña del administrador.
 async function cambiarPassword(): Promise<void> {
   const correo = correoSchema.parse(await preguntar("Correo del administrador: "));
   const password = await pedirPassword();
@@ -108,6 +113,7 @@ async function cambiarPassword(): Promise<void> {
   console.log(`Contraseña actualizada para ${administrador.correo}${administrador.activo ? "." : "; la cuenta sigue inactiva."}`);
 }
 
+// BUSCAR: usuarios | administradores | eliminar cuenta: comprueba restricciones antes de borrar la cuenta.
 async function borrar(): Promise<void> {
   const correo = correoSchema.parse(await preguntar("Correo del administrador que quieres borrar: "));
   const confirmacion = (await preguntar(`Para confirmar, escribe ${correo}: `)).trim().toLowerCase();

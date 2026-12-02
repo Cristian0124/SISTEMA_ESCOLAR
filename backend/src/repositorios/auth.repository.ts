@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: usuarios | autenticacion | autenticación | inicio de sesion | inicio de sesión | login | registro | contraseñas | roles
+// Registro de cuentas, credenciales y autenticación de usuarios.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 
 import { pool } from "../config/database";
 
@@ -37,6 +41,7 @@ const columnasUsuario = `
   cedula, fecha_nacimiento, fecha_ingreso, nacionalidad, genero, carrera_codigo AS "carreraCodigo"
 `;
 
+// BUSCAR: usuarios | inicio de sesion | correo: busca una cuenta por correo normalizado.
 export async function buscarUsuarioPorCorreo(
   correo: string
 ): Promise<UsuarioAuth | null> {
@@ -57,6 +62,7 @@ export async function buscarUsuarioPorCorreo(
   return resultado.rows[0] ?? null;
 }
 
+// BUSCAR: usuarios | identificador | cuenta activa: consulta una cuenta por su ID.
 export async function buscarUsuarioPorId(id: number): Promise<UsuarioAuth | null> {
   const resultado = await pool.query<UsuarioAuth>(
     // Busca por la clave primaria $1. rows[0] es el usuario y, si falta, se devuelve null.
@@ -67,6 +73,7 @@ export async function buscarUsuarioPorId(id: number): Promise<UsuarioAuth | null
   return resultado.rows[0] ?? null;
 }
 
+// BUSCAR: usuarios | profesores | docentes: consulta cuentas activas con rol profesor.
 export async function listarProfesoresActivos(): Promise<ProfesorDisponible[]> {
   const resultado = await pool.query<ProfesorDisponible>(
     // Filtra cuentas activas con rol de profesor y devuelve los datos para seleccionar un docente.
@@ -78,6 +85,7 @@ export async function listarProfesoresActivos(): Promise<ProfesorDisponible[]> {
   return resultado.rows;
 }
 
+// BUSCAR: usuarios | registro | estudiantes: crea una cuenta con rol estudiante.
 export async function crearEstudiante(
   datos: Omit<NuevoEstudiante, "password">,
   passwordHash: string
@@ -85,6 +93,7 @@ export async function crearEstudiante(
   return insertarUsuario(datos, passwordHash, "estudiante");
 }
 
+// BUSCAR: usuarios | registro | profesores | estudiantes: crea una cuenta con el rol recibido.
 export async function crearUsuarioAdministrado(
   datos: Omit<NuevoEstudiante, "password">,
   passwordHash: string,
@@ -93,6 +102,7 @@ export async function crearUsuarioAdministrado(
   return insertarUsuario(datos, passwordHash, rol);
 }
 
+// BUSCAR: usuarios | administradores | registro: crea una cuenta con rol admin.
 export async function crearAdministrador(
   datos: Omit<NuevoEstudiante, "password">,
   passwordHash: string
@@ -100,6 +110,7 @@ export async function crearAdministrador(
   return insertarUsuario(datos, passwordHash, "admin");
 }
 
+// BUSCAR: usuarios | registro | SQL: inserta los datos y trata los conflictos de correo o cédula.
 async function insertarUsuario(
   datos: Omit<NuevoEstudiante, "password">,
   passwordHash: string,

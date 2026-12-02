@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: telemetria | telemetría | monitoreo | pruebas de carga | progreso | resultados
+// Pruebas de integración del módulo. Registro compartido del progreso y resultado de pruebas de carga en PostgreSQL.
+
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";

@@ -1,3 +1,6 @@
+-- PALABRAS CLAVE: base de datos | usuarios | sesiones | cursos | horarios | matriculas | calificaciones | creditos | perfiles | soporte
+-- Crea tablas, índices, funciones y trigger del esquema académico inicial. Incluye tablas de módulos retirados.
+
 CREATE TABLE facultades (
  codigo VARCHAR(10) PRIMARY KEY,
  nombre VARCHAR(150) NOT NULL

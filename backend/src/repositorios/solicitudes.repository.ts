@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: solicitudes | matriculas | cola | idempotencia | reintentos | arrendamiento
+// Persistencia y estados de solicitudes; asignación de trabajo y confirmación por token.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import { pool } from "../config/database";
@@ -18,6 +22,7 @@ export interface SolicitudMatricula {
   codigo_error: string | null;
 }
 export interface ContextoSolicitud { id: string; token: string }
+// BUSCAR: matriculas | cola | idempotencia: persiste una solicitud evitando duplicados activos.
 export async function encolarSolicitud(usuarioId: number, cursoId: number, clave: string, correlacion: string) {
   const cliente = await pool.connect();
   try {
@@ -54,6 +59,7 @@ export async function encolarSolicitud(usuarioId: number, cursoId: number, clave
   } finally { cliente.release(); }
 }
 
+// BUSCAR: solicitudes | matriculas | estudiantes: consulta las solicitudes recientes del estudiante.
 export async function listarSolicitudes(usuarioId: number) {
   return (await pool.query(
     `SELECT s.id,s.curso_id,s.estado,s.motivo,s.codigo_error,s.matricula_id,s.creada_en,
@@ -63,6 +69,7 @@ export async function listarSolicitudes(usuarioId: number) {
      WHERE s.usuario_id=$1 ORDER BY s.creada_en DESC LIMIT 200`, [usuarioId]
   )).rows;
 }
+// BUSCAR: solicitudes | matriculas | permisos: consulta una solicitud que pertenezca al estudiante.
 export async function consultarSolicitud(id: string, usuarioId: number) {
   return (await pool.query(
     `SELECT id,curso_id,estado,motivo,codigo_error,matricula_id,creada_en,terminada_en
@@ -71,6 +78,7 @@ export async function consultarSolicitud(id: string, usuarioId: number) {
 }
 
 // El token cambia en cada intento y cerca al trabajador anterior si vence su arrendamiento.
+// BUSCAR: matriculas | cola | worker: toma trabajo disponible mediante SKIP LOCKED y asigna un token.
 export async function tomarSolicitud(): Promise<SolicitudMatricula | null> {
   const resultado = await pool.query<SolicitudMatricula>(
     `UPDATE solicitudes_matricula s SET estado='procesando',token=$1,
@@ -81,6 +89,7 @@ export async function tomarSolicitud(): Promise<SolicitudMatricula | null> {
   );
   return resultado.rows[0] ?? null;
 }
+// BUSCAR: matriculas | arrendamiento | vencimiento: valida periodo abierto y propiedad vigente del trabajo.
 export async function validarArrendamiento(cliente: PoolClient, contexto: ContextoSolicitud) {
   await exigirPeriodoAbierto(cliente);
   const resultado = await cliente.query(
@@ -89,6 +98,7 @@ export async function validarArrendamiento(cliente: PoolClient, contexto: Contex
   );
   if (!resultado.rowCount) throw new Error("ARRENDAMIENTO_VENCIDO");
 }
+// BUSCAR: matriculas | solicitudes | reservas: confirma el resultado y consume la reserva vigente.
 export async function confirmarSolicitud(cliente: PoolClient, contexto: ContextoSolicitud, matriculaId: number) {
   const actualizada = await cliente.query(
     `UPDATE solicitudes_matricula s SET estado='confirmada',matricula_id=$3,terminada_en=clock_timestamp(),vence_en=NULL
@@ -99,6 +109,7 @@ export async function confirmarSolicitud(cliente: PoolClient, contexto: Contexto
   if (!actualizada.rowCount) throw new Error("RESERVA_VENCIDA");
   await cliente.query("DELETE FROM reservas_cupos WHERE solicitud_id=$1 AND token=$2", [contexto.id,contexto.token]);
 }
+// BUSCAR: matriculas | reintentos | rechazo: reencola errores transitorios o registra un rechazo definitivo.
 export async function fallarSolicitud(solicitud: SolicitudMatricula, error: unknown) {
   const cliente = await pool.connect();
   try {

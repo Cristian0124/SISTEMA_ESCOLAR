@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: telemetria | telemetría | monitoreo | pruebas de carga | progreso | resultados
+// Registro compartido del progreso y resultado de pruebas de carga en PostgreSQL.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 import type { Pool } from "pg";
 import { pool } from "../config/database";
 
@@ -10,6 +14,7 @@ export interface ConfiguracionPruebaCarga {
   pausaMs:number;
   pid:number;
 }
+// BUSCAR: telemetria | telemetría | pruebas de carga: registra el inicio de una prueba.
 export async function registrarPruebaCarga(datos:ConfiguracionPruebaCarga, cliente:Conexion = pool) {
   await cliente.query(
     `INSERT INTO telemetria_pruebas_carga(id,estado,estudiantes,cupos,conexiones,pausa_ms,pid)
@@ -17,6 +22,7 @@ export async function registrarPruebaCarga(datos:ConfiguracionPruebaCarga, clien
     [datos.id,datos.estudiantes,datos.cupos,datos.conexiones,datos.pausaMs,datos.pid]
   );
 }
+// BUSCAR: telemetria | telemetría | progreso: actualiza el avance de una prueba en curso.
 export async function actualizarPruebaCarga(
   id:string, estado:"preparando" | "ejecutando" | "verificando",
   progreso:object, proceso:object, cliente:Conexion = pool
@@ -27,6 +33,7 @@ export async function actualizarPruebaCarga(
     [id,estado,JSON.stringify(progreso),JSON.stringify(proceso)]
   );
 }
+// BUSCAR: telemetria | telemetría | resultados: guarda el resultado y la fecha de finalización.
 export async function finalizarPruebaCarga(
   id:string, correcto:boolean, resultado:object | null, mensaje:string, cliente:Conexion = pool
 ) {
@@ -36,6 +43,7 @@ export async function finalizarPruebaCarga(
     [id,correcto ? "completada":"fallida",resultado ? JSON.stringify(resultado):null,mensaje]
   );
 }
+// BUSCAR: telemetria | telemetría | monitoreo: consulta pruebas recientes y detecta falta de actualización.
 export async function listarPruebasCarga(cliente:Conexion = pool) {
   return (await cliente.query(
     `SELECT id,estado,estudiantes,cupos,conexiones,pausa_ms AS "pausaMs",pid,progreso,proceso,resultado,mensaje,

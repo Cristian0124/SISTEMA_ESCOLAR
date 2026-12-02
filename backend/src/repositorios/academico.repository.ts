@@ -1,9 +1,15 @@
+// PALABRAS CLAVE: academico | académico | carreras | facultades | pensum | usuarios | estudiantes
+// Catálogo académico y asignación inicial de carrera a estudiantes.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 import { pool } from '../config/database';
+// BUSCAR: academico | facultades: consulta las facultades del catálogo.
 export async function listarFacultades() {
   // Lee el código y el nombre de cada facultad y los ordena por nombre.
   return (await pool.query('SELECT codigo, nombre FROM facultades ORDER BY nombre')).rows;
 }
 
+// BUSCAR: academico | carreras | pensum: consulta las carreras disponibles.
 export async function listarCarreras() {
   // JOIN agrega la facultad. LEFT JOIN conserva las carreras que aún no tienen pensum.
   // GROUP BY reúne las filas por carrera para contar materias y sumar créditos.
@@ -22,6 +28,7 @@ export async function existeCarrera(codigo: string): Promise<boolean> {
   return Boolean((await pool.query('SELECT 1 FROM carreras WHERE codigo=$1', [codigo])).rowCount);
 }
 
+// BUSCAR: academico | pensum | materias: consulta el plan de la carrera indicada.
 export async function consultarPensum(codigo: string) {
   // Une el pensum con materias para obtener sus nombres. $1 es el código de carrera.
   // Ordena las materias por semestre y, dentro de cada semestre, por código.
@@ -31,12 +38,14 @@ export async function consultarPensum(codigo: string) {
     ORDER BY p.semestre, m.codigo`, [codigo])).rows;
 }
 
+// BUSCAR: usuarios | estudiantes | carreras: consulta estudiantes pendientes de asignación.
 export async function listarEstudiantesSinCarrera() {
   // IS NULL selecciona estudiantes a los que todavía no se les asignó carrera.
   return (await pool.query(`SELECT id, nombre, cedula FROM usuarios
     WHERE rol='estudiante' AND carrera_codigo IS NULL ORDER BY nombre, id`)).rows;
 }
 
+// BUSCAR: usuarios | estudiantes | carreras: asigna carrera a un estudiante que aún no tiene una.
 export async function asignarCarreraInicial(usuarioId: number, carreraCodigo: string) {
   // Asigna la carrera $2 al estudiante $1 solo si sigue sin carrera.
   // RETURNING devuelve el identificador y la carrera de la fila que se actualizó.

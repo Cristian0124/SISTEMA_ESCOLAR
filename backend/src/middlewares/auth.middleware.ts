@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: usuarios | autenticacion | autenticación | permisos | roles | JWT | cuenta activa
+// Verifica el token de acceso, el estado actual de la cuenta y los roles permitidos.
+
 import type { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
 import { JWT_ACCESS_SECRET } from "../config/env";
@@ -14,6 +17,7 @@ function rechazar(res: Parameters<RequestHandler>[1], codigo: string, mensaje: s
   return res.status(401).json({ codigo, mensaje });
 }
 
+// BUSCAR: usuarios | autenticacion | JWT: comprueba el token y consulta el estado actual de la cuenta.
 export const autenticar: RequestHandler = async (req, res, next) => {
   const cabecera = req.header("authorization");
   const coincidencia = cabecera?.match(/^Bearer\s+(.+)$/i);
@@ -45,6 +49,7 @@ export const autenticar: RequestHandler = async (req, res, next) => {
   }
 };
 
+// BUSCAR: usuarios | permisos | roles: permite continuar solo a los roles admitidos.
 export function autorizar(...rolesPermitidos: RolUsuario[]): RequestHandler {
   return (_req, res, next) => {
     const usuario = res.locals.usuario as UsuarioAutenticado | undefined;

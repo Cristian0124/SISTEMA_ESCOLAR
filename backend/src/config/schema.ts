@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: base de datos | esquema | migraciones | tablas | arranque
+// Detecta migraciones pendientes y verifica la estructura necesaria para iniciar.
+
 import type { PoolClient } from 'pg';
 import { pool } from './database';
 import { migraciones } from '../database/migraciones';
@@ -10,6 +13,7 @@ const tablasRequeridas = [
   'sesiones_auth', 'perfiles_usuarios',
 ];
 
+// BUSCAR: migraciones | esquema | tablas: identifica archivos SQL pendientes y estructuras incompletas.
 export async function migracionesPendientes(cliente: Pick<PoolClient, 'query'> = pool): Promise<string[]> {
   const tablas = await cliente.query<{ table_name: string }>(`
     SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()
@@ -40,6 +44,7 @@ export async function migracionesPendientes(cliente: Pick<PoolClient, 'query'> =
   return [...(rows[0].cargado ? [] : [catalogo.archivo]), '003_matricula_masiva.sql', '004_telemetria_carga.sql'];
 }
 
+// BUSCAR: migraciones | arranque | base de datos: impide iniciar con migraciones pendientes.
 export async function verificarEsquema(): Promise<void> {
   const pendientes = await migracionesPendientes();
   if (pendientes.length) throw new Error(`Migraciones pendientes: ${pendientes.join(', ')}. Ejecuta npm.cmd run db:migrate desde backend.`);

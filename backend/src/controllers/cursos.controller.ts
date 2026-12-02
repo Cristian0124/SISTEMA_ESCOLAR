@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: cursos | oferta | grupos | materias | profesores | docentes | horarios | cupos
+// Oferta de cursos, creación de grupos y asignación de docentes.
+// Controlador HTTP: recibe la petición y construye la respuesta; delega las operaciones.
+
 import type { RequestHandler } from "express";
 import type { UsuarioAutenticado } from "../middlewares/auth.middleware";
 import { listarCursosAsignadosProfesor } from "../services/matriculas.service";
@@ -7,6 +11,7 @@ import { HttpError } from "../types/http-error";
 import { z } from "zod";
 import { esquemaSesiones } from '../services/horarios.service';
 
+// BUSCAR: cursos | oferta | grupos: consulta el catálogo correspondiente al usuario.
 export const listarCursos: RequestHandler = async (_req, res, next) => {
   try {
     const usuario = res.locals.usuario as UsuarioAutenticado | undefined;
@@ -20,6 +25,7 @@ export const listarCursos: RequestHandler = async (_req, res, next) => {
   }
 };
 
+// BUSCAR: cursos | usuarios | profesores | docentes: asigna un profesor a un grupo.
 export const asignarDocente: RequestHandler = async (req, res, next) => {
   try {
     const cursoId = Number(req.params.id);
@@ -35,6 +41,7 @@ export const asignarDocente: RequestHandler = async (req, res, next) => {
   }
 };
 
+// BUSCAR: cursos | oferta | grupos | horarios | cupos: procesa el alta de un grupo.
 export const crearCurso: RequestHandler = async (req, res, next) => {
   try {
     const datos = z.object({

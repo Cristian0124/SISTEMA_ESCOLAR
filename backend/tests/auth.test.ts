@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: usuarios | autenticacion | autenticación | inicio de sesion | inicio de sesión | login | registro | contraseñas | roles
+// Pruebas de integración del módulo. Registro de cuentas, credenciales y autenticación de usuarios.
+
 import { guardarPeriodo } from "../src/repositorios/periodos.repository";
 import { procesarSiguiente } from "../src/colas/matriculas.worker";
 import { crearBaseAislada } from './database.fixture';

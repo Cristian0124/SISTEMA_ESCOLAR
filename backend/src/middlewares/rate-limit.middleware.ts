@@ -1,8 +1,12 @@
+// PALABRAS CLAVE: limites | rate limit | inicio de sesion | login | matriculas | solicitudes
+// Limita peticiones por IP o usuario con contadores compartidos en PostgreSQL.
+
 import type { RequestHandler } from "express";
 import { createHash } from "node:crypto";
 import { pool } from "../config/database";
 
 // Contadores compartidos por todas las instancias de la API.
+// BUSCAR: limites | peticiones | rate limit: aplica un contador compartido por IP o usuario.
 export function limitarSolicitudes(nombre: string, maximo: number, segundos: number, porUsuario = false): RequestHandler {
   return async (req,res,next) => {
     try {

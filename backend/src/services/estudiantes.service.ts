@@ -1,6 +1,11 @@
+// PALABRAS CLAVE: usuarios | estudiantes | roles | cuenta activa
+// Validación de existencia, estado activo y rol de estudiante.
+// Servicio: aplica reglas y coordina las operaciones del módulo.
+
 import { HttpError } from '../types/http-error';
 import { buscarUsuarioPorId } from '../repositorios/auth.repository';
 
+// BUSCAR: usuarios | estudiantes | permisos: exige una cuenta activa con rol estudiante.
 export async function validarEstudiante(usuarioId: number): Promise<void> {
   const usuario = await buscarUsuarioPorId(usuarioId);
 

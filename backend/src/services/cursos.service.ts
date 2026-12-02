@@ -1,13 +1,19 @@
+// PALABRAS CLAVE: cursos | oferta | grupos | materias | profesores | docentes | horarios | cupos
+// Oferta de cursos, creación de grupos y asignación de docentes.
+// Servicio: aplica reglas y coordina las operaciones del módulo.
+
 import { listarCursos } from "../repositorios/cursos.repository";
 import { buscarUsuarioPorId } from "../repositorios/auth.repository";
 import { asignarDocente as asignarDocenteRepositorio, crearCurso as crearCursoRepositorio } from "../repositorios/cursos.repository";
 import { HttpError } from "../types/http-error";
 import { normalizarSesiones, describirHorario, type SesionCurso } from './horarios.service';
 
+// BUSCAR: cursos | oferta: consulta el catálogo de grupos.
 export function obtenerCursos() {
   return listarCursos();
 }
 
+// BUSCAR: cursos | usuarios | profesores | docentes: asigna un profesor a un grupo.
 export async function asignarDocente(cursoId: number, profesorId: number) {
   const profesor = await buscarUsuarioPorId(profesorId);
   if (!profesor || !profesor.activo || profesor.rol !== "profesor") {
@@ -21,6 +27,7 @@ export async function asignarDocente(cursoId: number, profesorId: number) {
   return { cursoId, profesorId: profesor.id, docente: profesor.nombre };
 }
 
+// BUSCAR: cursos | profesores | horarios: valida al docente y normaliza sesiones antes de crear el grupo.
 export async function crearCursoYAsignarDocente(datos: {
   codigoPensum: string;
   profesorId: number;

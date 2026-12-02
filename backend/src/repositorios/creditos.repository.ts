@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: creditos | créditos | estudiantes | cupo de creditos
+// Balance de créditos del estudiante. Las solicitudes de créditos extra no tienen un flujo activo en la API.
+// Repositorio: ejecuta consultas SQL y transforma los resultados de PostgreSQL.
+
 import { pool } from "../config/database";
 
 export interface ResumenCreditos {
@@ -28,6 +32,7 @@ export type SolicitudCreditosEstudiante = Pick<SolicitudCreditos, "id" | "period
 // Usa la fecha de PostgreSQL para formar el periodo. Enero a junio usan -1 y julio a diciembre, -2.
 const periodoActual = `to_char(CURRENT_DATE, 'YYYY') || CASE WHEN EXTRACT(MONTH FROM CURRENT_DATE) <= 6 THEN '-1' ELSE '-2' END`;
 
+// BUSCAR: creditos | semestre | matriculas: calcula créditos base, usados, extra y disponibles.
 export async function obtenerResumenCreditos(usuarioId: number): Promise<ResumenCreditos> {
   // WITH divide el resumen del estudiante $1 en cuatro cálculos de una fila:
   // nivel toma el mayor semestre con una materia aprobada, suma uno y lo limita al último del plan.

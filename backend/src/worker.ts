@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: worker | cola | matricula masiva | arranque | apagado
+// Inicia consumidores en un proceso independiente de la API.
+
 import { pool } from "./config/database";
 import { verificarEsquema } from "./config/schema";
 import { iniciarWorker } from "./colas/matriculas.worker";

@@ -1,7 +1,11 @@
+// PALABRAS CLAVE: errores | HTTP | 404 | 500 | 503 | diagnostico
+// Convierte errores en respuestas HTTP y registra referencias sin exponer datos sensibles.
+
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { HttpError } from "../types/http-error";
 import { randomUUID } from 'node:crypto';
 
+// BUSCAR: errores | rutas | 404: responde cuando no existe la ruta solicitada.
 export const rutaNoEncontrada: RequestHandler = (_req, res) => {
   res.status(404).json({
     codigo: "RUTA_NO_ENCONTRADA",
@@ -9,6 +13,7 @@ export const rutaNoEncontrada: RequestHandler = (_req, res) => {
   });
 };
 
+// BUSCAR: errores | HTTP | diagnostico: transforma el error en una respuesta segura.
 export const manejarError: ErrorRequestHandler = (error: unknown, req, res, _next) => {
   if (error instanceof HttpError) {
     res.status(error.statusCode).json({ codigo: error.codigo, mensaje: error.message });

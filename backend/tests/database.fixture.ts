@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: pruebas | base de datos | aislamiento | esquema temporal | migraciones
+// Prepara un esquema temporal con las migraciones y devuelve su función de limpieza.
+
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { pool } from '../src/config/database';

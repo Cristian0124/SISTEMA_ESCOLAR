@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: pruebas | errores | seguridad | diagnostico
+// Comprueba estados HTTP y que los errores no revelen información sensible.
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { once } from 'node:events';

@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: telemetria | telemetría | metricas | métricas | monitoreo | latencia | memoria | workers
+// Mide HTTP y recursos del proceso; consulta solicitudes, reservas, workers y pruebas de carga.
+
 import type { RequestHandler } from "express";
 import { performance } from "node:perf_hooks";
 import { pool } from "../config/database";
@@ -6,6 +9,7 @@ import { listarPruebasCarga } from "../repositorios/telemetria.repository";
 let solicitudesHttp = 0;
 let erroresHttp = 0;
 let duracionHttpMs = 0;
+// BUSCAR: telemetria | telemetría | HTTP | latencia: acumula cantidad, errores y duración de respuestas.
 export const medirHttp: RequestHandler = (_req,res,next) => {
   const inicio = performance.now();
   res.once("finish", () => {
@@ -15,11 +19,13 @@ export const medirHttp: RequestHandler = (_req,res,next) => {
   });
   next();
 };
+// BUSCAR: telemetria | telemetría | memoria | conexiones: devuelve métricas locales del proceso.
 export function obtenerMetricasProceso() {
   return { pid:process.pid, solicitudesHttp, erroresHttp, promedioHttpMs:solicitudesHttp ? duracionHttpMs/solicitudesHttp:0,
     memoriaMb:Math.round(process.memoryUsage().rss/1024/1024), activoSegundos:Math.floor(process.uptime()),
     conexionesBD:pool.totalCount, conexionesLibresBD:pool.idleCount, conexionesEnEsperaBD:pool.waitingCount };
 }
+// BUSCAR: telemetria | telemetría | monitoreo: combina métricas de PostgreSQL, del proceso y de pruebas de carga.
 export async function consultarMetricas() {
   const resultado = await pool.query(
     `SELECT count(*) FILTER(WHERE estado='en_espera')::integer AS pendientes,

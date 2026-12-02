@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: horarios | sesiones de clase | cursos | dias | cruces | superposicion
+// Validación y normalización de bloques de clase por día y hora.
+// Servicio: aplica reglas y coordina las operaciones del módulo.
+
 import { z } from 'zod';
 import { HttpError } from '../types/http-error';
 
@@ -15,6 +19,7 @@ export const esquemaSesiones = z.array(z.object({
 });
 export type SesionCurso = z.infer<typeof esquemaSesiones>[number];
 const dias=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+// BUSCAR: horarios | sesiones de clase | validacion: convierte el horario y valida los bloques de clase.
 export function normalizarSesiones(sesiones?: SesionCurso[], horario?: string): SesionCurso[] {
   if (!sesiones) {
     const partes=/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo)\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/i.exec(horario?.trim() ?? '');
@@ -24,6 +29,7 @@ export function normalizarSesiones(sesiones?: SesionCurso[], horario?: string): 
   if (!validacion.success) throw new HttpError(400,'HORARIO_INVALIDO','Indica días y horas válidos, sin sesiones superpuestas y con hora final posterior a la inicial');
   return validacion.data.sort((a,b)=>a.dia-b.dia || a.horaInicio.localeCompare(b.horaInicio));
 }
+// BUSCAR: horarios | sesiones de clase: convierte los bloques en una descripción legible.
 export function describirHorario(sesiones: SesionCurso[]) {
   return sesiones.map(s=>`${dias[s.dia-1]} ${s.horaInicio} - ${s.horaFin}`).join('; ');
 }

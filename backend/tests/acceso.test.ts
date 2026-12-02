@@ -1,3 +1,6 @@
+// PALABRAS CLAVE: pruebas | usuarios | permisos | roles | cuenta activa
+// Comprueba el rechazo de cuentas desactivadas y tokens con roles desactualizados.
+
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { test } from 'node:test';

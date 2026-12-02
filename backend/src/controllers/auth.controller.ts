@@ -1,3 +1,7 @@
+// PALABRAS CLAVE: usuarios | autenticacion | autenticación | inicio de sesion | inicio de sesión | login | registro | contraseñas | roles
+// Registro de cuentas, credenciales y autenticación de usuarios.
+// Controlador HTTP: recibe la petición y construye la respuesta; delega las operaciones.
+
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { NODE_ENV } from "../config/env";
@@ -18,6 +22,7 @@ const opcionesCookie = {
 	secure: NODE_ENV === "production"
 };
 
+// BUSCAR: usuarios | sesiones | cookies: guarda refreshToken en cookie y devuelve accessToken y usuario.
 function responderConSesion(res: Response, sesion: Sesion) {
 	res.cookie("refreshToken", sesion.refreshToken, {
 		...opcionesCookie,
@@ -26,6 +31,7 @@ function responderConSesion(res: Response, sesion: Sesion) {
 	return res.status(200).json({ accessToken: sesion.accessToken, usuario: sesion.usuario });
 }
 
+// BUSCAR: inicio de sesion | inicio de sesión | usuarios | login: recibe correo y contraseña y responde con la sesión.
 export async function login(req: Request, res: Response) {
 	const { correo, password } = req.body ?? {};
 	const sesion = typeof correo === "string" && typeof password === "string"
@@ -41,6 +47,7 @@ export async function login(req: Request, res: Response) {
 	return responderConSesion(res, sesion);
 }
 
+// BUSCAR: usuarios | sesiones | refresh: renueva la sesión desde la cookie.
 export async function refresh(req: Request, res: Response) {
  const sesion = await renovarSesion(req.cookies?.refreshToken);
 	if (!sesion) {
@@ -52,6 +59,7 @@ export async function refresh(req: Request, res: Response) {
 	return responderConSesion(res, sesion);
 }
 
+// BUSCAR: usuarios | cierre de sesion | logout: revoca la renovación y borra la cookie.
 export async function logout(req: Request, res: Response) {
 	await cerrarSesion(req.cookies?.refreshToken);
 	res.clearCookie("refreshToken", opcionesCookie);
@@ -83,6 +91,7 @@ const esquemaRegistroAdmin = z.object({
  if (datos.rol === "estudiante" && !datos.carreraCodigo) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["carreraCodigo"], message: "Selecciona una carrera" });
 });
 
+// BUSCAR: usuarios | registro | profesores | estudiantes: valida el alta solicitada por un administrador.
 export async function registrarUsuario(req: Request, res: Response) {
 	const datos = esquemaRegistroAdmin.safeParse(req.body);
  if (!datos.success) {
@@ -100,10 +109,12 @@ export async function registrarUsuario(req: Request, res: Response) {
 	return res.status(201).json({ usuario: usuarioPublico });
 }
 
+// BUSCAR: usuarios | profesores | docentes: responde con los profesores activos.
 export async function listarProfesores(_req: Request, res: Response) {
 	return res.status(200).json(await obtenerProfesoresActivos());
 }
 
+// BUSCAR: usuarios | registro | estudiantes: procesa el registro de una cuenta de estudiante.
 export async function registrarEstudiante(req: Request, res: Response) {
 	const datos = esquemaRegistro.safeParse(req.body);
 	if (!datos.success) {
