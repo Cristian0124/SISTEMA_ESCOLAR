@@ -134,3 +134,15 @@ export async function registrarEstudiante(req: Request, res: Response) {
 	const { password_hash: _passwordHash, ...usuarioPublico } = usuario;
 	return res.status(201).json({ usuario: usuarioPublico });
 }
+
+import {
+    listarUsuarios as obtenerUsuarios
+} from "../services/auth.service";
+export async function listarUsuarios(
+    _req: Request,
+    res: Response
+) {
+    const usuarios = await obtenerUsuarios();
+
+    return res.status(200).json(usuarios);
+}

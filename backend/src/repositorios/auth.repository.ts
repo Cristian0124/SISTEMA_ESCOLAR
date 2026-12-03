@@ -148,3 +148,12 @@ async function insertarUsuario(
     throw error;
   }
 }
+export async function listarUsuarios() {
+    const resultado = await pool.query(
+        `SELECT id, nombre, correo, rol, activo
+         FROM usuarios
+         ORDER BY id DESC`
+    );
+
+    return resultado.rows;
+}

@@ -126,3 +126,10 @@ export async function renovarSesion(refreshToken: unknown): Promise<Sesion | nul
 export async function cerrarSesion(refreshToken: unknown): Promise<void> {
  if (typeof refreshToken === "string") await revocarSesion(hashToken(refreshToken));
 }
+import {
+    listarUsuarios as listarUsuariosRepositorio
+} from "../repositorios/auth.repository";
+
+export function listarUsuarios() {
+    return listarUsuariosRepositorio();
+}
