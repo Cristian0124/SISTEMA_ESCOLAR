@@ -1,0 +1,13 @@
+# TESTS - GUIA RAPIDA
+
+Para que sirve: Pruebas automáticas de registro, sesiones, permisos, cursos, matrícula y telemetría.
+
+## Recordatorio corto
+
+No se ejecutan desde Postman y no tienen estados HTTP propios.
+Desde backend ejecuta: npm.cmd test.
+Las pruebas usan esquemas temporales de PostgreSQL.
+Para hacer pruebas manuales en Postman, consulta ../readme.cd.
+Resultados HTTP que comprueban los casos, según la operación:
+200 - consulta correcta; 201 - creación correcta; 202 - solicitud recibida; 204 - operación sin contenido.
+400 - datos inválidos; 401 - sin autenticación; 403 - sin permiso; 404 - no encontrado; 409 - conflicto; 429 - límite superado.

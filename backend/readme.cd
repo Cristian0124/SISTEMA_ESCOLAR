@@ -1,0 +1,531 @@
+# GUÍA RÁPIDA PARA HACER PRUEBAS EN POSTMAN
+
+Usa Ctrl+F para buscar lo que te pida el profesor: login, usuarios, cursos, matrícula, notas, telemetría o el código del error.
+
+## 1. Preparación
+
+- El backend debe estar ejecutándose en http://localhost:3001.
+- Todas las direcciones de esta guía comienzan con http://localhost:3001/api.
+- GET = consultar. POST = crear o iniciar. PUT = actualizar. PATCH = modificar una parte. DELETE = eliminar.
+- Para enviar datos: Body > raw > JSON. Usa Content-Type: application/json.
+- Copia los ejemplos JSON sin añadir comentarios dentro.
+- En las rutas, reemplaza :id, :cursoId, :usuarioId y :codigoMateria por valores reales. No escribas los dos puntos.
+- Los números de ejemplo son ilustrativos: obtén los ID reales antes de usarlos.
+- Para rutas protegidas: Authorization > Bearer Token. Pega solo el accessToken, sin escribir "Bearer" en el campo Token.
+- Utiliza el token del rol que pide la prueba: admin, profesor o estudiante. Cambiar un ID en el Body no cambia quién está autenticado.
+- GET normalmente no necesita Body.
+
+Primera prueba:
+GET http://localhost:3001/api/salud
+Sin token ni Body.
+Esperado: HTTP 200 y {"ok":true}.
+Si Postman no recibe respuesta HTTP y muestra un error de conexión, comprueba que el servidor esté encendido y que el puerto sea correcto.
+
+## 2. Si el profesor pide… usa esta petición
+
+En esta tabla, añade http://localhost:3001/api delante de la ruta.
+
+| Lo que pide | Método y ruta | Token necesario | Resultado normal |
+| --- | --- | --- | --- |
+| Probar que el backend responde | GET /salud o GET /health | Ninguno | 200 |
+| Iniciar sesión | POST /auth/login | Ninguno | 200 + accessToken |
+| Registrar un estudiante | POST /auth/register | Ninguno | 201 + usuario |
+| Crear estudiante o profesor como administrador | POST /auth/usuarios | Admin | 201 + usuario |
+| Listar profesores activos | GET /auth/profesores | Admin | 200 + lista |
+| Renovar sesión | POST /auth/refresh | Cookie refreshToken del login | 200 + nuevo accessToken |
+| Cerrar sesión | POST /auth/logout | Cookie refreshToken para revocar esa sesión | 204 sin Body de respuesta |
+| Consultar facultades | GET /academico/facultades | Ninguno | 200 |
+| Consultar carreras | GET /academico/carreras | Ninguno | 200 |
+| Consultar pensum de Sistemas | GET /academico/carreras/SIS/pensum | Ninguno | 200 |
+| Consultar estudiantes sin carrera | GET /academico/estudiantes/sin-carrera | Admin | 200 |
+| Asignar carrera inicial | PATCH /academico/estudiantes/:id/carrera | Admin | 200 |
+| Consultar cursos | GET /cursos | Cualquier rol autenticado | 200 |
+| Crear un curso/grupo | POST /cursos | Admin | 201 |
+| Asignar o cambiar docente de un grupo | PUT /cursos/:id/docente | Admin | 200 |
+| Consultar apertura de matrícula | GET /masiva/periodo | Cualquier rol autenticado | 200; puede devolver null si no está configurado |
+| Abrir o cerrar matrícula | PUT /masiva/periodo | Admin | 200 |
+| Solicitar matrícula | POST /matriculas | Estudiante | 202; consulta después el resultado |
+| Consultar mis solicitudes | GET /matriculas/solicitudes | Estudiante | 200 |
+| Consultar una solicitud propia | GET /matriculas/solicitudes/:id | Estudiante | 200 |
+| Consultar mis matrículas | GET /matriculas/mias | Estudiante | 200 |
+| Ver todas las matrículas del periodo | GET /matriculas/admin/todas | Admin | 200 |
+| Retirar mi matrícula | DELETE /matriculas/:id | Estudiante propietario | 204 |
+| Consultar mis créditos | GET /creditos/mios | Estudiante | 200 |
+| Consultar avance y prerrequisitos | GET /matriculas/avance | Estudiante | 200 |
+| Consultar mis notas | GET /matriculas/calificaciones/mias | Estudiante | 200 |
+| Consultar mis grupos como profesor | GET /matriculas/docente/cursos | Profesor | 200 |
+| Ver estudiantes de mi grupo | GET /matriculas/docente/cursos/:cursoId/estudiantes | Profesor asignado | 200 |
+| Registrar una nota | PUT /matriculas/calificaciones/:usuarioId/:codigoMateria | Admin o profesor autorizado | 200 + nota |
+| Consultar telemetría/monitoreo | GET /masiva/monitoreo | Admin | 200 + métricas |
+| Iniciar simulación de carga | POST /masiva/simulacion | Admin | 202 |
+| Consultar resultado de simulación | GET /masiva/simulacion | Admin | 200 |
+
+GET /cursos cambia según el rol: estudiante ve cursos de su carrera, profesor sus grupos y administrador el catálogo general.
+No hay una ruta activa para editar cualquier dato de un usuario, eliminar usuarios, cambiar contraseñas o crear administradores por Postman. Tampoco hay un PUT general para editar todos los campos de cursos: la actualización expuesta es la del docente.
+
+## 3. Ejemplos de Body listos para copiar
+
+### LOGIN — iniciar sesión
+
+POST http://localhost:3001/api/auth/login
+Authorization: No Auth.
+Usa credenciales de una cuenta que exista; los valores siguientes son de ejemplo.
+
+```json
+{
+  "correo": "estudiante.prueba@example.test",
+  "password": "Prueba123!"
+}
+```
+
+Esperado: 200. Copia accessToken de la respuesta y úsalo en las peticiones protegidas.
+usuario.rol te dice si entraste como admin, profesor o estudiante.
+El token de acceso dura 15 minutos. Si vence, inicia sesión otra vez o renueva.
+
+### USUARIOS — registrar estudiante
+
+POST http://localhost:3001/api/auth/register
+Authorization: No Auth.
+
+```json
+{
+  "nombre": "Estudiante de prueba",
+  "correo": "estudiante.prueba@example.test",
+  "password": "Prueba123!",
+  "cedula": "PRUEBA001",
+  "fechaNacimiento": "2005-01-10",
+  "fechaIngreso": "2026-12-02",
+  "nacionalidad": "Colombiana",
+  "genero": "Otro",
+  "carreraCodigo": "SIS"
+}
+```
+
+Esperado: 201. Guarda usuario.id.
+Usa correo y cédula nuevos en cada alta. Repetirlos provoca 409 USUARIO_EXISTENTE.
+Carreras del catálogo: SIS, BIO e IND; confirma con GET /academico/carreras.
+No envíes rol en /register: crea estudiantes y rechaza campos adicionales.
+Validación activa de contraseña: mínimo 8 caracteres y máximo 72 bytes UTF-8. No exige actualmente mayúscula ni símbolo.
+No envíes edad: no forma parte del esquema activo. La fecha de nacimiento sí es obligatoria.
+Si falla un campo, revisa errores en el JSON de respuesta, además de codigo y mensaje.
+
+### USUARIOS — crear profesor como administrador
+
+POST http://localhost:3001/api/auth/usuarios
+Authorization: Bearer Token de admin.
+
+```json
+{
+  "nombre": "Profesor de prueba",
+  "correo": "profesor.prueba@example.test",
+  "password": "Prueba123!",
+  "cedula": "PROF001",
+  "fechaNacimiento": "1985-06-15",
+  "fechaIngreso": "2026-12-02",
+  "nacionalidad": "Colombiana",
+  "genero": "Otro",
+  "rol": "profesor"
+}
+```
+
+Esperado: 201. Guarda usuario.id como profesorId para crear el curso.
+Para crear estudiante por esta ruta, usa rol: "estudiante" y agrega carreraCodigo: "SIS".
+Esta ruta no admite rol: "admin".
+
+### SESIÓN — renovar y cerrar
+
+POST http://localhost:3001/api/auth/refresh
+Sin Body. Debe enviarse la cookie refreshToken que dejó el login.
+Esperado: 200; copia el nuevo accessToken. La cookie también rota.
+
+POST http://localhost:3001/api/auth/logout
+Sin Body. Envía la cookie de la sesión que deseas cerrar.
+Esperado: 204; después /auth/refresh con esa sesión debe devolver 401 REFRESH_INVALIDO.
+
+Usa siempre el mismo host: localhost y 127.0.0.1 no comparten cookies.
+Si inicias sesión con otra cuenta en el mismo host, su cookie reemplaza la anterior en ese contexto.
+Logout revoca la renovación; un accessToken ya emitido puede seguir funcionando hasta que venza.
+
+### CARRERA — asignarla a un estudiante sin carrera
+
+PATCH http://localhost:3001/api/academico/estudiantes/:id/carrera
+Token de admin. Obtén el ID con GET /academico/estudiantes/sin-carrera.
+
+```json
+{
+  "carreraCodigo": "SIS"
+}
+```
+
+Esperado: 200. Si ya tiene carrera devuelve 409 CARRERA_YA_ASIGNADA.
+No sirve para trasladar estudiantes entre carreras. Si la lista está vacía, no hay un estudiante elegible para esta prueba.
+
+### CURSOS — crear un grupo
+
+POST http://localhost:3001/api/cursos
+Token de admin. Sustituye profesorId por un profesor activo real.
+
+```json
+{
+  "codigoPensum": "09005",
+  "profesorId": 2,
+  "cuposTotales": 30,
+  "sesiones": [
+    {
+      "dia": 1,
+      "horaInicio": "08:00",
+      "horaFin": "10:00"
+    }
+  ]
+}
+```
+
+Esperado: 201. Guarda el id del curso.
+codigoPensum = código de la materia, obtenido del pensum; debe ir como texto para conservar el cero inicial.
+profesorId = ID numérico del profesor; consulta GET /auth/profesores como admin.
+dia = 1 lunes, 2 martes, 3 miércoles, 4 jueves, 5 viernes, 6 sábado, 7 domingo.
+La hora final debe ser posterior a la inicial. Los bloques del mismo grupo no pueden superponerse.
+cuposTotales admite entre 1 y 5000.
+
+### CURSOS — cambiar docente
+
+PUT http://localhost:3001/api/cursos/:id/docente
+Token de admin. :id es el ID del curso.
+
+```json
+{
+  "profesorId": 2
+}
+```
+
+Esperado: 200. Verifica el cambio consultando GET /cursos.
+
+### PERIODO — abrir matrícula
+
+PUT http://localhost:3001/api/masiva/periodo
+Token de admin.
+
+```json
+{
+  "apertura": "2026-12-01T00:00:00-05:00",
+  "cierre": "2026-12-31T23:59:59-05:00",
+  "habilitado": true
+}
+```
+
+Cambia las fechas para que incluyan el día y hora de tu prueba. Apertura debe ser anterior a cierre.
+Esperado: 200. Consulta GET /masiva/periodo y comprueba abierto: true.
+Para cerrar, envía las fechas válidas con habilitado: false.
+El backend configura el semestre actual según la fecha de PostgreSQL.
+
+### MATRÍCULA — inscribir un estudiante
+
+1. Inicia sesión como estudiante.
+2. Consulta GET /cursos y elige un grupo de su carrera.
+3. Comprueba GET /masiva/periodo: abierto debe ser true.
+4. Envía POST http://localhost:3001/api/matriculas con token del estudiante.
+
+```json
+{
+  "cursoId": 1
+}
+```
+
+cursoId es el ID numérico del grupo, no el código de la materia.
+Esperado inicial: 202 y un id de solicitud con formato UUID.
+5. Consulta GET /matriculas/solicitudes/EL-UUID-RECIBIDO con el mismo estudiante.
+6. Repite la consulta hasta ver confirmada o rechazada.
+7. Si confirmó, verifica GET /matriculas/mias. Si rechazó, lee codigo_error y motivo.
+
+202 significa recibida, no matriculada.
+Si permanece en_espera, comprueba que el worker esté ejecutándose.
+Para repetir una petición de forma idempotente, añade el header Idempotency-Key con un UUID fijo:
+550e8400-e29b-41d4-a716-446655440000
+Reutiliza esa clave para repetir la misma operación. Usa una nueva para una solicitud nueva.
+Si repites una clave cuyo resultado fue rechazado, recibirás ese resultado anterior.
+
+### MATRÍCULA — retirar una inscripción
+
+DELETE http://localhost:3001/api/matriculas/:id
+Token del estudiante propietario. Sin Body.
+Usa el ID numérico de GET /matriculas/mias; no uses el UUID de la solicitud.
+Esperado: 204. Comprueba que ya no aparezca en GET /matriculas/mias.
+El registro se elimina; no cambia a un estado "Retirada".
+
+### NOTAS — registrar calificación
+
+PUT http://localhost:3001/api/matriculas/calificaciones/:usuarioId/:codigoMateria
+Ejemplo de ruta: /matriculas/calificaciones/3/09005
+Token de admin o del profesor asignado al grupo del estudiante.
+
+```json
+{
+  "nota": 4.2
+}
+```
+
+Esperado: 200 y {"nota":4.2}.
+La nota debe estar entre 0 y 5, con máximo un decimal en la entrada.
+Para comprobarla, entra como estudiante y consulta GET /matriculas/calificaciones/mias.
+Esa lista muestra notas de materias matriculadas en el periodo actual.
+GET /matriculas/avance permite comprobar si la materia aparece aprobada.
+
+También se admite este Body alternativo; usa uno u otro:
+
+```json
+{
+  "corte1": 4.0,
+  "corte2": 3.5,
+  "corte3": 4.5
+}
+```
+
+Resultado esperado: nota 4.05. Se calcula 30% + 30% + 40%.
+El profesor necesita tener al estudiante matriculado en uno de sus grupos de esa materia.
+El admin puede registrar una nota para una materia del pensum del estudiante sin exigir matrícula, por ejemplo para preparar un prerrequisito.
+
+### TELEMETRÍA — ver monitoreo
+
+GET http://localhost:3001/api/masiva/monitoreo
+Token de admin. Sin Body. Esperado: 200.
+
+pendientes = solicitudes esperando worker.
+procesando = solicitudes tomadas por workers.
+confirmadas = solicitudes terminadas con matrícula.
+rechazadas = solicitudes terminadas sin matrícula.
+reservas = cupos reservados temporalmente.
+workers = procesos con registro reciente de actividad.
+latenciaP95Ms = tiempo de finalización en el percentil 95; puede ser null si no hay solicitudes terminadas.
+proceso = memoria, conexiones y métricas de la instancia actual.
+pruebasCarga = registros recientes de pruebas por terminal; pueden estar vacíos.
+Los conteos de solicitudes del panel corresponden a las creadas desde el inicio del día de PostgreSQL.
+
+### SIMULACIÓN — probar matrícula masiva
+
+POST http://localhost:3001/api/masiva/simulacion
+Token de admin.
+
+```json
+{
+  "estudiantes": 20,
+  "cupos": 5,
+  "modoExposicion": true
+}
+```
+
+Esperado: 202. Consulta GET /masiva/simulacion hasta completada o fallida.
+estudiantes: entre 20 y 2000. cupos: entre 1 y 200, sin superar estudiantes.
+modoExposicion: true agrega pausas para que el progreso sea visible.
+La demostración usa datos temporales: no esperes ver sus matrículas entre las reales.
+Necesita el backend compilado y permisos para crear esquemas de base de datos.
+Revisa resultado.correcto y resultado.matriculas al terminar; para este ejemplo deberían ser true y 5 si todo funcionó.
+
+## 4. Pruebas que puede pedir el profesor
+
+Usa datos de prueba y cambia una condición por vez. Para provocar un rechazo específico, las demás condiciones deben ser válidas.
+
+| Prueba | Qué hacer en Postman | Qué deberías observar |
+| --- | --- | --- |
+| Registro correcto | Enviar todos los campos válidos y correo/cédula nuevos | 201 |
+| Campo obligatorio | Registrar con nombre vacío o sin correo | 400 DATOS_INVALIDOS; detalles en errores |
+| Contraseña corta | Registrar con password: "123" | 400 DATOS_INVALIDOS |
+| Campo no admitido | Agregar edad al registro | 400 DATOS_INVALIDOS |
+| Usuario duplicado | Repetir un registro exitoso | 409 USUARIO_EXISTENTE |
+| Contraseña incorrecta | Login con contraseña incorrecta | 401 CREDENCIALES_INVALIDAS |
+| Ruta protegida sin token | GET /cursos sin Authorization | 401 TOKEN_REQUERIDO |
+| Token inválido | GET /cursos con un texto inventado como token | 401 TOKEN_INVALIDO |
+| Permisos de estudiante | GET /auth/profesores con token de estudiante | 403 ACCESO_DENEGADO |
+| Ruta inexistente | GET /ruta-que-no-existe | 404 RUTA_NO_ENCONTRADA |
+| JSON mal escrito | Enviar JSON con una coma final | 400 JSON_INVALIDO |
+| Horario inválido | Crear curso con horaInicio: "10:00" y horaFin: "08:00" | 400 DATOS_CURSO_INVALIDOS si se envía en sesiones |
+| Matrícula cerrada | Deshabilitar periodo como admin y enviar matrícula nueva como estudiante | 409 MATRICULA_CERRADA |
+| Idempotencia | Repetir curso y UUID del header con el mismo estudiante | Mismo id de solicitud; no duplica matrícula |
+| Clave reutilizada | Usar el UUID de una solicitud existente para otro curso válido | 409 CLAVE_REUTILIZADA |
+| Sin cupos | Llenar un grupo y solicitarlo con otro estudiante elegible | 202 inicial; después rechazada con SIN_CUPOS |
+| Otro grupo de la misma materia | Matricular y confirmar un grupo; solicitar otro de la misma materia con cupos | Después rechazada con ASIGNATURA_YA_MATRICULADA |
+| Cruce de horario | Matricular dos materias distintas con horas superpuestas y demás requisitos válidos | Segunda solicitud rechazada con CRUCE_HORARIO |
+| Prerrequisito pendiente | Solicitar una materia de SIS cuyo requisito no se haya aprobado | Después rechazada con PRERREQUISITOS_PENDIENTES |
+| Nota fuera de rango | Registrar nota: 6 | 400 CORTES_INVALIDOS |
+| Profesor no asignado | Consultar estudiantes de un curso ajeno con token de profesor | 403 CURSO_NO_ASIGNADO |
+| Sesión cerrada | Login, logout y luego refresh | 204 en logout y 401 REFRESH_INVALIDO al renovar |
+| Límite de login | Superar 20 peticiones a login en la misma ventana de 60 segundos desde la misma IP | 429 LIMITE_SOLICITUDES y header Retry-After |
+
+## 5. Código HTTP — qué significa
+
+200 — La petición se atendió. En una consulta de solicitud, revisa también estado.
+201 — Se creó un usuario o curso.
+202 — Se recibió el trabajo, pero aún debe procesarse.
+204 — La operación terminó sin contenido de respuesta; no es un error que el Body esté vacío.
+400 — Enviaste datos inválidos; revisa Body, parámetros y errores.
+401 — No hay autenticación válida: revisa credenciales, token o cookie.
+403 — Tu usuario no tiene permiso para esa operación.
+404 — La ruta o el recurso no existe, o el recurso solicitado no pertenece al usuario.
+409 — Hay un conflicto con los datos o las reglas: duplicados, cupos, periodo, créditos o requisitos.
+413 — El JSON enviado supera el límite de 2 MB.
+429 — Hiciste demasiadas peticiones; espera el tiempo de Retry-After.
+500 — Hubo un error interno; guarda la referencia y revisa el servidor.
+503 — El servidor detectó un problema de conexión/disponibilidad de la base de datos.
+
+## 6. Campo codigo — significado y qué revisar
+
+Ejemplo:
+{"codigo":"CREDENCIALES_INVALIDAS","mensaje":"Correo o contrasena incorrectos"}
+
+codigo = nombre del problema para identificarlo.
+mensaje = explicación del problema.
+errores = detalles de campos, cuando el registro no pasa la validación.
+referencia = identificador de diagnóstico, cuando el servidor lo incluye.
+
+Los códigos de matrícula pueden aparecer en codigo_error dentro de una solicitud consultada con HTTP 200. Eso no significa que la matrícula haya sido aprobada.
+
+ACCESO_DENEGADO — Tu rol no permite la operación; usa el token del rol indicado.
+
+ARCHIVO_GRANDE — El Body supera 2 MB; reduce lo enviado.
+
+ASIGNACION_INVALIDA — El ID del curso o profesor no es un entero positivo válido.
+
+ASIGNATURA_SIN_CARRERA — codigoPensum no corresponde a una materia de un pensum del catálogo.
+
+ASIGNATURA_YA_MATRICULADA — Ya tienes otro grupo de esa materia en el periodo.
+
+CARRERA_INVALIDA — Falta una carrera válida; consulta /academico/carreras.
+
+CARRERA_NO_ENCONTRADA — El código de carrera de la URL no existe.
+
+CARRERA_YA_ASIGNADA — El estudiante no existe o ya tiene carrera.
+
+CLAVE_REUTILIZADA — Ese Idempotency-Key pertenece a otro curso; usa otro UUID para una operación nueva.
+
+CORTES_INVALIDOS — La nota o los cortes no son números entre 0 y 5 con máximo un decimal.
+
+CREDENCIALES_INVALIDAS — Correo/contraseña incorrectos, faltantes o cuenta inactiva.
+
+CREDITOS_INSUFICIENTES — La materia supera tus créditos disponibles; consulta /creditos/mios.
+
+CRUCE_HORARIO — El grupo se cruza con una matrícula activa; el motivo identifica el conflicto.
+
+CURSO_INVALIDO — El ID del curso en la URL no tiene formato o rango válido.
+
+CURSO_NO_ASIGNADO — El profesor no tiene asignado ese curso o materia.
+
+CURSO_NO_ENCONTRADO — El ID del curso no existe o no se encuentra en la oferta consultable.
+
+CURSO_OTRA_CARRERA — La materia no pertenece al pensum del estudiante.
+
+DATOS_CURSO_INVALIDOS — Revisa el Body: materia, profesor, cupos y sesiones.
+
+DATOS_INVALIDOS — Hay campos inválidos o no admitidos; revisa mensaje y errores.
+
+ERROR_INTERNO — Error del servidor; revisa la referencia y los logs.
+
+ESTUDIANTE_INACTIVO — Durante la matrícula no se encontró una cuenta activa con rol estudiante.
+
+ESTUDIANTE_NO_ENCONTRADO — El usuario que intentas calificar no existe o no es estudiante.
+
+ESTUDIANTE_NO_MATRICULADO — El estudiante no está matriculado en un grupo de esa materia asignado al profesor.
+
+HORARIO_INVALIDO — No se pudo normalizar el horario; revisa el texto horario o envía sesiones válidas.
+
+HORARIO_PENDIENTE_REVISION — Un grupo nuevo o ya matriculado no tiene bloques de horario válidos.
+
+ID_INVALIDO — El ID de solicitud debe ser un UUID; no uses el ID numérico de matrícula.
+
+JSON_INVALIDO — JSON mal escrito; revisa comillas, llaves y comas.
+
+LIMITE_SOLICITUDES — Superaste el límite; espera el tiempo de Retry-After.
+
+MATERIA_NO_ENCONTRADA — La materia que intentas calificar no existe en el pensum del estudiante.
+
+MATERIA_YA_APROBADA — Ya aprobaste esa materia y no puedes matricularla otra vez.
+
+MATRICULA_CERRADA — El periodo no existe, está deshabilitado o estás fuera de las fechas de apertura.
+
+MATRICULA_INVALIDA — El ID para retirar matrícula debe ser un entero positivo dentro del rango válido.
+
+MATRICULA_NO_ENCONTRADA — La matrícula no existe, no es tuya o no pertenece al periodo actual.
+
+PERIODO_INVALIDO — Revisa fechas ISO con zona horaria, habilitado booleano y apertura anterior a cierre.
+
+PRERREQUISITOS_PENDIENTES — Primero debes aprobar las materias enumeradas en el motivo.
+
+PROFESOR_NO_ENCONTRADO — El ID no corresponde a un profesor activo.
+
+REFRESH_INVALIDO — La cookie de renovación falta, venció, fue revocada o reemplazada; inicia sesión.
+
+ROL_MODIFICADO — El rol de la cuenta cambió; inicia sesión para obtener un token nuevo.
+
+RUTA_NO_ENCONTRADA — No existe esa combinación de método y ruta; comprueba /api.
+
+SERVICIO_NO_DISPONIBLE — El backend detectó un problema de conexión/disponibilidad de PostgreSQL.
+
+SESION_REQUERIDA — La operación no recibió un usuario autenticado.
+
+SIMULACION_ACTIVA — Ya hay una demostración en curso; consulta /masiva/simulacion.
+
+SIMULACION_INVALIDA — Revisa estudiantes (20 a 2000), cupos (1 a 200, sin superar estudiantes) y modoExposicion booleano.
+
+SIN_CUPOS — El grupo ya está lleno.
+
+SOLICITUD_NO_ENCONTRADA — El UUID no existe o la solicitud pertenece a otro estudiante.
+
+TOKEN_INVALIDO — El token es inválido, venció o no tiene el contenido esperado; inicia sesión.
+
+TOKEN_REQUERIDO — Falta Authorization con un token Bearer válido.
+
+USUARIO_EXISTENTE — El correo o la cédula ya está registrado; usa datos nuevos para otra cuenta.
+
+USUARIO_INACTIVO — La cuenta del token no existe o está desactivada.
+
+USUARIO_INVALIDO — El servicio no encontró una cuenta activa para el estudiante.
+
+PROCESAMIENTO_FALLIDO — El worker agotó sus intentos por errores internos; revisa el servidor.
+
+INTENTOS_AGOTADOS — La recuperación rechazó un trabajo vencido con diez intentos acumulados.
+
+## 7. Campo estado — qué significa
+
+SOLICITUD DE MATRÍCULA:
+en_espera — Recibida y esperando al worker.
+procesando — Un worker la está atendiendo.
+confirmada — La matrícula quedó confirmada; comprueba /matriculas/mias.
+rechazada — No se pudo matricular; lee codigo_error y motivo.
+
+MATRÍCULA:
+Activa — Inscripción vigente. Al retirarla se elimina; no hay estado "Cancelada" en esta API.
+
+SIMULACIÓN:
+sin_iniciar — Todavía no hay una demostración iniciada en este proceso.
+preparando — Está creando los datos temporales.
+ejecutando — Está enviando y procesando solicitudes.
+verificando — Está comprobando resultados y finalizando la limpieza.
+completada — Terminó correctamente.
+fallida — Falló la ejecución, una comprobación o la limpieza; revisa mensaje y resultado.
+
+PERIODO:
+habilitado: true — El administrador habilitó matrícula, pero también deben cumplirse las fechas.
+abierto: true — Puedes enviar solicitudes ahora.
+abierto: false — No está abierta; revisa fechas y habilitado.
+
+AVANCE:
+aprobada: true — La nota es al menos 3.0.
+bloqueada: true — La materia no está aprobada y faltan prerrequisitos.
+
+## 8. Secuencia para una demostración completa
+
+1. GET /salud — demuestra que el servidor responde.
+2. POST /auth/register — crea un estudiante con datos nuevos.
+3. POST /auth/login — entra como ese estudiante y conserva su token e ID.
+4. Login con una cuenta admin existente — conserva el token admin por separado.
+5. POST /auth/usuarios como admin — crea un profesor y conserva su ID.
+6. POST /cursos como admin — crea un grupo de 09005 con ese profesor.
+7. PUT /masiva/periodo como admin — abre matrícula con fechas vigentes.
+8. POST /matriculas como estudiante — envía el ID del grupo recién creado.
+9. GET /matriculas/solicitudes/:id — espera confirmada.
+10. GET /matriculas/mias y GET /creditos/mios — comprueba matrícula y créditos.
+11. Login como profesor y GET /matriculas/docente/cursos — comprueba asignación.
+12. GET /matriculas/docente/cursos/:cursoId/estudiantes — comprueba el estudiante.
+13. PUT /matriculas/calificaciones/:usuarioId/09005 como profesor — registra nota 4.2.
+14. GET /matriculas/calificaciones/mias como estudiante — comprueba la nota.
+15. GET /masiva/monitoreo como admin — muestra las métricas.
+
+Las operaciones POST, PUT, PATCH y DELETE pueden modificar datos reales de la base conectada. Para la exposición usa las cuentas y grupos de prueba que acabas de crear.

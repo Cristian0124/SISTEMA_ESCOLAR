@@ -1,0 +1,13 @@
+# SCRIPTS INTERNOS - GUIA RAPIDA
+
+Para que sirve: Comandos para migraciones y administración de cuentas.
+
+## Recordatorio corto
+
+No se accede desde Postman. No devuelve estados HTTP; escribe resultados en la terminal.
+Desde la carpeta backend:
+npm.cmd run db:check - comprueba las tablas necesarias.
+npm.cmd run db:migrate - aplica migraciones pendientes.
+npm.cmd run control-admin - crea administradores, cambia contraseñas o elimina cuentas.
+Después puedes probar POST http://localhost:3001/api/auth/login con la cuenta creada.
+200 - login correcto; 401 - credenciales inválidas.

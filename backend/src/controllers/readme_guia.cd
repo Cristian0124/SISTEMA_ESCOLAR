@@ -1,0 +1,51 @@
+# CONTROLLERS - GUIA RAPIDA
+
+Para que sirve: Recibe datos de Postman y devuelve respuestas HTTP.
+
+## Postman
+
+Base: http://localhost:3001/api
+http://localhost:3001/api/auth/login.
+
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| POST /auth/login | Ninguno | Iniciar sesión | 200 - sesión iniciada; 401 - credenciales inválidas |
+| POST /auth/register | Ninguno | Crear estudiante | 201 - usuario creado; 400 - datos inválidos; 409 - usuario repetido |
+| POST /auth/usuarios | Admin | Crear estudiante o profesor | 201 - usuario creado; 400 - datos inválidos; 409 - usuario repetido |
+| GET /auth/profesores | Admin | Listar profesores activos | 200 - lista consultada |
+| POST /auth/refresh | Cookie refreshToken | Renovar sesión | 200 - sesión renovada; 401 - cookie inválida |
+| POST /auth/logout | Cookie de la sesión | Cerrar sesión | 204 - terminado sin contenido |
+| GET /academico/facultades | Ninguno | Listar facultades | 200 - lista consultada |
+| GET /academico/carreras | Ninguno | Listar carreras | 200 - lista consultada |
+| GET /academico/carreras/:codigo/pensum | Ninguno | Consultar materias de una carrera | 200 - pensum consultado; 404 - carrera no encontrada |
+| GET /academico/estudiantes/sin-carrera | Admin | Ver estudiantes sin carrera | 200 - lista consultada |
+| PATCH /academico/estudiantes/:id/carrera | Admin | Asignar carrera inicial | 200 - carrera asignada; 400 - datos inválidos; 409 - ya tiene carrera o no existe |
+| GET /cursos | Cualquier rol | Consultar oferta según el rol | 200 - cursos consultados |
+| POST /cursos | Admin | Crear grupo con docente y horario | 201 - curso creado; 400 - datos inválidos; 404 - profesor no encontrado |
+| PUT /cursos/:id/docente | Admin | Cambiar docente del grupo | 200 - docente asignado; 400 - datos inválidos; 404 - curso o profesor no encontrado |
+| GET /creditos/mios | Estudiante | Ver créditos disponibles | 200 - créditos consultados |
+| POST /matriculas | Estudiante | Enviar solicitud de matrícula | 202 - recibida, pendiente; 200 - solicitud ya terminada; 400 - datos inválidos; 409 - periodo cerrado o clave reutilizada |
+| GET /matriculas/solicitudes | Estudiante | Ver mis solicitudes | 200 - lista consultada |
+| GET /matriculas/solicitudes/:id | Estudiante propietario | Ver resultado de una solicitud UUID | 200 - resultado consultado; 400 - UUID inválido; 404 - no existe o es ajena |
+| GET /matriculas/mias | Estudiante | Ver mis matrículas | 200 - lista consultada |
+| GET /matriculas/admin/todas | Admin | Ver matrículas del periodo | 200 - lista consultada |
+| DELETE /matriculas/:id | Estudiante propietario | Retirar matrícula por ID numérico | 204 - matrícula retirada; 400 - ID inválido; 404 - no encontrada |
+| GET /matriculas/avance | Estudiante | Ver aprobadas y prerrequisitos | 200 - avance consultado |
+| GET /matriculas/calificaciones/mias | Estudiante | Ver mis notas del periodo | 200 - notas consultadas |
+| GET /matriculas/docente/cursos | Profesor | Ver grupos asignados | 200 - lista consultada |
+| GET /matriculas/docente/cursos/:cursoId/estudiantes | Profesor asignado | Ver alumnos de mi grupo | 200 - lista consultada; 400 - ID inválido; 403 - grupo no asignado |
+| PUT /matriculas/calificaciones/:usuarioId/:codigoMateria | Admin o profesor autorizado | Registrar nota | 200 - nota registrada; 400 - nota inválida; 403 - sin permiso; 404 - estudiante o materia inexistente; 409 - alumno no matriculado en tu grupo |
+| GET /masiva/periodo | Cualquier rol | Ver si matrícula está abierta | 200 - periodo consultado; null si no está configurado |
+| PUT /masiva/periodo | Admin | Abrir o cerrar matrícula | 200 - periodo actualizado; 400 - fechas inválidas |
+| GET /masiva/monitoreo | Admin | Ver telemetría, reservas y workers | 200 - métricas consultadas |
+| POST /masiva/simulacion | Admin | Iniciar prueba de carga | 202 - prueba iniciada; 400 - datos inválidos; 409 - otra prueba activa |
+| GET /masiva/simulacion | Admin | Ver progreso y resultado de prueba | 200 - estado consultado |
+
+## Recordatorio corto
+
+Para copiar un Body completo, consulta ../../readme.cd.
+POST/PUT/PATCH: Body > raw > JSON. GET normalmente no usa Body.
+201 - crea usuario o curso correctamente.
+202 - acepta el trabajo, todavía no confirma matrícula.
+204 - termina correctamente sin contenido.

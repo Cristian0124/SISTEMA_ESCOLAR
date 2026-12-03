@@ -1,0 +1,30 @@
+# SERVICES - GUIA RAPIDA
+
+Para que sirve: Aplica reglas: permisos, carreras, horarios, notas, créditos y matrícula.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| POST /auth/login | Ninguno | Iniciar sesión | 200 - sesión iniciada; 401 - credenciales inválidas |
+| POST /auth/register | Ninguno | Crear estudiante | 201 - usuario creado; 400 - datos inválidos; 409 - usuario repetido |
+| POST /cursos | Admin | Crear grupo con docente y horario | 201 - curso creado; 400 - datos inválidos; 404 - profesor no encontrado |
+| GET /creditos/mios | Estudiante | Ver créditos disponibles | 200 - créditos consultados |
+| POST /matriculas | Estudiante | Enviar solicitud de matrícula | 202 - recibida, pendiente; 200 - solicitud ya terminada; 400 - datos inválidos; 409 - periodo cerrado o clave reutilizada |
+| PUT /matriculas/calificaciones/:usuarioId/:codigoMateria | Admin o profesor autorizado | Registrar nota | 200 - nota registrada; 400 - nota inválida; 403 - sin permiso; 404 - estudiante o materia inexistente; 409 - alumno no matriculado en tu grupo |
+| PUT /masiva/periodo | Admin | Abrir o cerrar matrícula | 200 - periodo actualizado; 400 - fechas inválidas |
+| POST /masiva/simulacion | Admin | Iniciar prueba de carga | 202 - prueba iniciada; 400 - datos inválidos; 409 - otra prueba activa |
+
+## Recordatorio corto
+
+No tiene URL propia; usa las operaciones de la tabla.
+400 - datos o reglas de entrada inválidos.
+401 - sesión o cuenta inválida; 403 - operación no permitida.
+404 - recurso no encontrado; 409 - conflicto con las reglas.
+La matrícula puede responder 202 y después quedar rechazada: consulta /matriculas/solicitudes/:id.

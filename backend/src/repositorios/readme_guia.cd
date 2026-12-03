@@ -1,0 +1,27 @@
+# REPOSITORIOS - GUIA RAPIDA
+
+Para que sirve: Consulta y guarda datos en PostgreSQL. No se accede a archivos SQL desde Postman.
+
+## Postman
+
+Base: http://localhost:3001/api
+http://localhost:3001/api/auth/login.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| POST /auth/register | Ninguno | Crear estudiante | 201 - usuario creado; 400 - datos inválidos; 409 - usuario repetido |
+| GET /academico/carreras | Ninguno | Listar carreras | 200 - lista consultada |
+| GET /cursos | Cualquier rol | Consultar oferta según el rol | 200 - cursos consultados |
+| POST /matriculas | Estudiante | Enviar solicitud de matrícula | 202 - recibida, pendiente; 200 - solicitud ya terminada; 400 - datos inválidos; 409 - periodo cerrado o clave reutilizada |
+| GET /matriculas/mias | Estudiante | Ver mis matrículas | 200 - lista consultada |
+| GET /matriculas/calificaciones/mias | Estudiante | Ver mis notas del periodo | 200 - notas consultadas |
+| GET /masiva/monitoreo | Admin | Ver telemetría, reservas y workers | 200 - métricas consultadas |
+
+## Recordatorio corto
+
+Sin URL ni estados HTTP propios: el controlador devuelve el resultado.
+201 - usuario o curso creado mediante su ruta.
+200 - datos consultados.
+409 - conflicto de datos o regla de negocio, por ejemplo usuario repetido.
+503 - fallo de conexión reconocido por el manejador.
+En matrícula asíncrona, lee codigo_error y motivo al consultar la solicitud; el rechazo no cambia el 202 inicial.

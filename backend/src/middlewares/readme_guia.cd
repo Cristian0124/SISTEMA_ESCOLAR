@@ -1,0 +1,31 @@
+# MIDDLEWARES - GUIA RAPIDA
+
+Para que sirve: Comprueba tokens, roles, límites de peticiones y transforma errores en respuestas.
+
+## Postman
+
+Base: http://localhost:3001/api
+http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| GET /cursos | Cualquier rol | Consultar oferta según el rol | 200 - cursos consultados |
+| GET /auth/profesores | Admin | Listar profesores activos | 200 - lista consultada |
+| POST /auth/login | Ninguno | Iniciar sesión | 200 - sesión iniciada; 401 - credenciales inválidas |
+
+## Recordatorio corto
+
+Pruebas rápidas:
+GET /cursos sin token -> 401 TOKEN_REQUERIDO.
+GET /cursos con token inventado -> 401 TOKEN_INVALIDO.
+GET /auth/profesores con token estudiante -> 403 ACCESO_DENEGADO.
+GET /ruta-inexistente -> 404 RUTA_NO_ENCONTRADA.
+JSON mal escrito -> 400 JSON_INVALIDO.
+Body mayor a 2 MB -> 413 ARCHIVO_GRANDE.
+Más de 20 peticiones de login por IP en 60 segundos -> 429 LIMITE_SOLICITUDES.
+500 - error interno; 503 - error de conexión reconocido.
+x-correlation-id - identificador de la petición para diagnóstico.
+No tiene URL propia: interviene antes o después de las rutas.

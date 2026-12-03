@@ -1,0 +1,25 @@
+# CONFIG - GUIA RAPIDA
+
+Para que sirve: Configura puerto, origen permitido, conexión PostgreSQL, claves JWT y verificación de tablas.
+
+## Postman
+
+Base: http://localhost:3001/api
+http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+rutas: 401 - token invalido o ausente
+403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| GET /salud | Ninguno | Comprobar que responde la API | 200 - API responde |
+| POST /auth/login | Ninguno | Iniciar sesión | 200 - sesión iniciada; 401 - credenciales inválidas |
+
+## Recordatorio corto
+
+No tiene ruta propia ni devuelve estados HTTP directamente.
+200 en /salud - la API responde; no comprueba la conexión a la base.
+200 en /auth/login - sesión iniciada con credenciales válidas.
+503 - una petición detectó un fallo de conexión reconocido.
+

@@ -1,0 +1,26 @@
+# BACKEND - GUIA RAPIDA
+
+Para que sirve: API del sistema escolar. Cada carpeta de código tiene su propia guía.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| POST /auth/login | Ninguno | Iniciar sesión | 200 - sesión iniciada; 401 - credenciales inválidas |
+| POST /auth/register | Ninguno | Crear estudiante | 201 - usuario creado; 400 - datos inválidos; 409 - usuario repetido |
+| GET /cursos | Cualquier rol | Consultar oferta según el rol | 200 - cursos consultados |
+| POST /matriculas | Estudiante | Enviar solicitud de matrícula | 202 - recibida, pendiente; 200 - solicitud ya terminada; 400 - datos inválidos; 409 - periodo cerrado o clave reutilizada |
+| GET /masiva/monitoreo | Admin | Ver telemetría, reservas y workers | 200 - métricas consultadas |
+| GET /salud | Ninguno | Comprobar que responde la API | 200 - API responde |
+
+## Recordatorio corto
+
+Abre src/routes/readme_guia.cd para ver todas las rutas.
+Abre readme.cd para copiar los Body completos de las pruebas.
+node_modules y dist son dependencias y archivos generados: no se agregan guías allí.

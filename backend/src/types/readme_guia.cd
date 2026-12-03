@@ -1,0 +1,24 @@
+# TYPES - GUIA RAPIDA
+
+Para que sirve: Define HttpError: estado HTTP, código del problema y mensaje.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| POST /auth/register | Ninguno | Crear estudiante | 201 - usuario creado; 400 - datos inválidos; 409 - usuario repetido |
+
+## Recordatorio corto
+
+No tiene ruta propia. Los errores se ven en la respuesta de cualquier operación que lo use.
+Ejemplo: un registro inválido puede devolver 400 y codigo: DATOS_INVALIDOS.
+400 - datos inválidos; 401 - autenticación inválida; 403 - sin permiso.
+404 - no encontrado; 409 - conflicto de negocio.
+HttpError no fija un único estado: recibe el número al crearse.
+codigo - nombre del problema; mensaje - explicación.

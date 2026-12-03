@@ -1,0 +1,28 @@
+# MONITOREO - GUIA RAPIDA
+
+Para que sirve: Mide solicitudes, errores, tiempos, memoria y actividad de workers.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| GET /masiva/monitoreo | Admin | Ver telemetría, reservas y workers | 200 - métricas consultadas |
+
+## Recordatorio corto
+
+No tiene URL /monitoreo propia: entra por /api/masiva/monitoreo.
+200 - muestra métricas.
+401 - falta token válido; 403 - no eres admin.
+pendientes - solicitudes esperando.
+procesando - trabajos en ejecución.
+confirmadas/rechazadas - resultados de solicitudes.
+reservas - cupos apartados temporalmente.
+workers - procesos con actividad reciente.
+proceso - memoria, conexiones y tiempos de esta instancia.
+pruebasCarga - pruebas por terminal registradas; puede estar vacío.

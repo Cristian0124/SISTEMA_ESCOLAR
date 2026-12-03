@@ -1,0 +1,44 @@
+$kind: http-request
+name: ""
+url: http://localhost:3001/api/auth/usuarios
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"correo\" : \"cristian@escuela.co\",\r
+
+    \    \"password\" : \"cRIST14N18\" \r
+
+    \    \"edad\" : \"-3\"\r
+
+    \r
+
+    \r
+
+    \r
+
+    \r
+
+    \r
+
+    }\r\n"
+auth:
+  type: bearer
+  credentials:
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwibm9tYnJlIjoiY3Jpc3RpYW4gdmFsZW5jaWEiLCJyb2wiOiJhZG1pbiIsImNhcnJlcmFDb2RpZ28iOm51bGwsImlhdCI6MTc5NjI1NTg1MSwiZXhwIjoxNzk2MjU2NzUxfQ.OFABcUyC-lNm-owXeCVXt_HrQOz6UhyYCENdEXlC8uQ
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Rechaza una edad negativa\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      \r
+
+      \    const datos = pm.response.json();\r
+
+      \    pm.expect(datos.errores).to.have.property(\"edad\");\r
+
+      });"
+    language: text/javascript
+order: 1000

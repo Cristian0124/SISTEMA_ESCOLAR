@@ -1,0 +1,26 @@
+# MIGRATIONS - GUIA RAPIDA
+
+Para que sirve: SQL para crear tablas, cargar catálogo y agregar matrícula masiva y telemetría.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| GET /academico/carreras | Ninguno | Listar carreras | 200 - lista consultada |
+| GET /academico/carreras/:codigo/pensum | Ninguno | Consultar materias de una carrera | 200 - pensum consultado; 404 - carrera no encontrada |
+| GET /masiva/monitoreo | Admin | Ver telemetría, reservas y workers | 200 - métricas consultadas |
+
+## Recordatorio corto
+
+No tiene ruta propia ni estados HTTP propios. Se comprueba indirectamente con estas consultas.
+001 - tablas académicas y usuarios.
+002 - carreras, materias y prerrequisitos.
+003 - periodos, solicitudes, reservas y workers.
+004 - telemetría de pruebas de carga.
+200 - datos consultados; no significa que se haya ejecutado una migración.

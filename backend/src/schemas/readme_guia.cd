@@ -1,0 +1,26 @@
+# SCHEMAS - GUIA RAPIDA
+
+Para que sirve: Valida los campos de la asignación inicial de carrera.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| PATCH /academico/estudiantes/:id/carrera | Admin | Asignar carrera inicial | 200 - carrera asignada; 400 - datos inválidos; 409 - ya tiene carrera o no existe |
+
+## Recordatorio corto
+
+No tiene URL propia. Se utiliza al asignar carrera.
+Body: {"carreraCodigo":"SIS"}.
+Usa un ID de GET /academico/estudiantes/sin-carrera.
+200 - carrera asignada.
+400 DATOS_INVALIDOS - Body o ID inválido.
+400 CARRERA_INVALIDA - carrera inexistente.
+409 CARRERA_YA_ASIGNADA - ya tiene carrera o el estudiante no existe.
+La ruta no permite cambiar una carrera ya asignada.

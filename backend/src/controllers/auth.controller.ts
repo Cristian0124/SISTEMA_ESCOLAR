@@ -72,9 +72,13 @@ const fechaValida = (valor: string) => {
 };
 
 const camposRegistro = {
- nombre: z.string().trim().min(1).max(150),
+ nombre: z.string().trim().min(1,"falta ingresar nombre").max(150),
  correo: z.string().trim().email().max(254).transform((valor) => valor.toLowerCase()),
- password: z.string().min(8).refine((valor) => Buffer.byteLength(valor, "utf8") <= 72),
+password: z.string().min(8).refine((valor) => Buffer.byteLength(valor, "utf8") <= 72),
+/*password: z.string().min(8, "Debe tener mínimo 8 caracteres").regex(/[A-Z]/, "Debe incluir una mayúscula")
+.regex(/[^a-zA-Z0-9\s]/, "Debe incluir un símbolo").refine((valor) => Buffer.byteLength(valor, "utf8") <= 72,"No debe superar 72 bytes"),*/
+/*edad: z.number().int("La edad debe ser un número entero").min(0, "La edad no puede ser negativa")
+.max(120, "La edad no puede superar 120").nullable().optional(),*/
  cedula: z.string().trim().min(1).max(32),
  fechaNacimiento: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(fechaValida),
  fechaIngreso: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(fechaValida),

@@ -1,0 +1,22 @@
+# SCRIPTS DE DESARROLLO - GUIA RAPIDA
+
+Para que sirve: Compila TypeScript en modo observación y reinicia la API cuando no hay errores.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| GET /salud | Ninguno | Comprobar que responde la API | 200 - API responde |
+
+## Recordatorio corto
+
+No tiene ruta propia ni estados HTTP propios.
+Desde backend ejecuta: npm.cmd run dev.
+Después consulta /api/salud: 200 - API responde.
+Si no está ejecutándose, Postman puede mostrar error de conexión sin código HTTP.

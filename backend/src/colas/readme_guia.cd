@@ -1,0 +1,29 @@
+# COLAS - GUIA RAPIDA
+
+Para que sirve: Guarda solicitudes de matrícula y las procesa con workers en PostgreSQL.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| POST /matriculas | Estudiante | Enviar solicitud de matrícula | 202 - recibida, pendiente; 200 - solicitud ya terminada; 400 - datos inválidos; 409 - periodo cerrado o clave reutilizada |
+| GET /matriculas/solicitudes/:id | Estudiante propietario | Ver resultado de una solicitud UUID | 200 - resultado consultado; 400 - UUID inválido; 404 - no existe o es ajena |
+| GET /masiva/monitoreo | Admin | Ver telemetría, reservas y workers | 200 - métricas consultadas |
+
+## Recordatorio corto
+
+No tiene URL propia: se activa al solicitar matrícula.
+Body para POST /matriculas: {"cursoId":1} (usa un curso real).
+202 - solicitud recibida; aún no confirma matrícula.
+200 al consultar - consulta correcta, revisa estado.
+en_espera - esperando worker.
+procesando - worker atendiendo.
+confirmada - matrícula creada.
+rechazada - revisa codigo_error y motivo.
+Idempotency-Key - UUID fijo para repetir la misma operación sin duplicarla.

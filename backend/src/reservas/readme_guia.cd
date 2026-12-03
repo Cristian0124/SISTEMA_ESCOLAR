@@ -1,0 +1,24 @@
+# RESERVAS - GUIA RAPIDA
+
+Para que sirve: Aparta cupos temporalmente y recupera solicitudes cuyo procesamiento venció.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| POST /matriculas | Estudiante | Enviar solicitud de matrícula | 202 - recibida, pendiente; 200 - solicitud ya terminada; 400 - datos inválidos; 409 - periodo cerrado o clave reutilizada |
+| GET /matriculas/solicitudes/:id | Estudiante propietario | Ver resultado de una solicitud UUID | 200 - resultado consultado; 400 - UUID inválido; 404 - no existe o es ajena |
+| GET /masiva/monitoreo | Admin | Ver telemetría, reservas y workers | 200 - métricas consultadas |
+
+## Recordatorio corto
+
+No tiene URL propia ni responde HTTP directamente.
+202 al enviar - solicitud recibida.
+200 al consultar - muestra resultado, incluso si fue rechazado.
+SIN_CUPOS - grupo lleno; aparece en codigo_error de la solicitud rechazada.
+PROCESAMIENTO_FALLIDO / INTENTOS_AGOTADOS - se agotaron reintentos.
+reservas en monitoreo - cantidad de cupos apartados vigentes.
+No existe un endpoint para crear reservas manualmente.

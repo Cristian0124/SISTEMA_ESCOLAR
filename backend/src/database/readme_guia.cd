@@ -1,0 +1,23 @@
+# DATABASE - GUIA RAPIDA
+
+Para que sirve: Define la estructura de la base de datos y el orden de las migraciones.
+
+## Postman
+
+Base: http://localhost:3001/api
+Une la base con la ruta. Ejemplo: /auth/login = http://localhost:3001/api/auth/login.
+Reemplaza :id y otros parametros por valores reales. SIS es un ejemplo de :codigo de carrera.
+Token: Authorization > Bearer Token; pega el accessToken del login del rol indicado.
+En rutas protegidas: 401 - token invalido o ausente; 403 - rol no permitido.
+
+| Metodo y ruta | Token/rol | Para que sirve | Estados HTTP principales |
+| --- | --- | --- | --- |
+| GET /academico/carreras | Ninguno | Listar carreras | 200 - lista consultada |
+| GET /academico/carreras/:codigo/pensum | Ninguno | Consultar materias de una carrera | 200 - pensum consultado; 404 - carrera no encontrada |
+| GET /cursos | Cualquier rol | Consultar oferta según el rol | 200 - cursos consultados |
+
+## Recordatorio corto
+
+No tiene ruta propia ni estados HTTP propios. Las rutas consultan datos creados por las migraciones.
+200 - consulta realizada; una lista vacía también puede devolver 200.
+Las migraciones se ejecutan por terminal, no desde Postman: npm.cmd run db:migrate (desde backend).
